@@ -1,0 +1,52 @@
+# Dependency Review Action
+#
+# This Action scans dependency manifest changes for known-vulnerable package versions.
+# Once installed, if the workflow run is marked as required, PRs introducing vulnerable
+# packages will be blocked from merging.
+#
+# Source repository: https://github.com/actions/dependency-review-action
+# Public documentation: https://docs.github.com/en/code-security/supply-chain-security/understanding-your-software-supply-chain/about-dependency-review#dependency-review-enforcement
+name: 'Dependency review'
+'on':
+  pull_request:
+    branches: [ "main" ]
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+    inputs:
+      base_ref:
+        description: 'Base ref to compare against'
+        required: true
+        default: main
+      head_ref:
+        description: 'Head ref to compare'
+        required: false
+
+# If using a dependency submission action in this workflow this permission will need to be set to:
+# permissions:
+#   contents: write
+#
+# https://docs.github.com/en/enterprise-cloud@latest/code-security/supply-chain-security/understanding-your-software-supply-chain/using-the-dependency-submission-api
+permissions:
+  contents: read
+  # Write permissions for pull-requests are required for using the `comment-summary-in-pr` option, comment out if you aren't using this option
+  pull-requests: write
+
+jobs:
+  dependency-review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 'Checkout repository'
+        uses: actions/checkout@v4
+      - name: 'Dependency Review'
+        uses: actions/dependency-review-action@v4
+        # Commonly enabled options, see https://github.com/actions/dependency-review-action#configuration-options for all available options.
+        with:
+          base-ref: ${{ github.event_name == 'push' && github.event.before || (github.event_name == 'workflow_dispatch' && inputs.base_ref) || '' }}
+          head-ref: ${{ github.event_name == 'push' && github.sha || (github.event_name == 'workflow_dispatch' && (inputs.head_ref || github.sha)) || '' }}
+          comment-summary-in-pr: ${{ github.event_name == 'pull_request' && 'always' || 'never' }}
+          fail-on-severity: moderate
+          license-check: false
+          vulnerability-check: true
+        #   deny-licenses: GPL-1.0-or-later, LGPL-2.0-or-later
+        #   retry-on-snapshot-warnings: true
