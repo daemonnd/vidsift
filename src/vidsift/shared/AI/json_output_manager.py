@@ -40,6 +40,8 @@ class AIJsonOutputManager:
         )
         ai_executor: AIExecutor = AIExecutor(config=self.config.ai)
         use_full_validate: bool = True
+        error_msg: str = ""
+        response: str = ""
 
         logger.debug(
             "AI JSON output generation started.",

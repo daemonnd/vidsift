@@ -125,11 +125,10 @@ def test_no_important_info_summary(
         return Path.home()
 
     summarizer = SummarizationService(config=fake_config)
-    fake_store_summary_func = lambda summary, vid: fake_store_summary
     summarizer.chunk_summarizer = FakeChunkSummarizer()
     # if it fails, it does not use real ai
     summarizer.final_summarizer = FakeFinalSummarizer()
-    monkeypatch.setattr(summarizer, "store_summary", fake_store_summary_func)
+    monkeypatch.setattr(summarizer, "store_summary", fake_store_summary)
     summarizer.summarize(raw_transcript="raw_transcript", vid=vid)
     summarizer.final_summarizer.summarize_calls == 0
 
