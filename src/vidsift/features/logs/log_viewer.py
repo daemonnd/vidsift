@@ -2,17 +2,18 @@ import json
 import logging
 import re
 from collections import deque
-from datetime import datetime
 from time import sleep
 
 from rich import print as pprint
 
 from vidsift.config.models import AppConfig
-from vidsift.features.logs.errors import (InvalidVariableError,
-                                          LogFieldMissingError,
-                                          LogFileNotFoundError,
-                                          LogFilePermissionError,
-                                          NoLogFilesError)
+from vidsift.features.logs.errors import (
+    InvalidVariableError,
+    LogFieldMissingError,
+    LogFileNotFoundError,
+    LogFilePermissionError,
+    NoLogFilesError,
+)
 from vidsift.models.log_display import LogDisplayOpts
 from vidsift.shared.logging.formatters import get_style
 from vidsift.shared.paths import VIDSIFT_LOG_DIR, VIDSIFT_LOG_FILE

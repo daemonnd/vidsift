@@ -6,24 +6,30 @@ from dataclasses import asdict
 
 from vidsift.config.models import AppConfig, ChannelConfig
 from vidsift.features.validation.decision_engine import DecisionEngine
-from vidsift.features.validation.errors import (CustomInstructionsReadingError,
-                                                VideoValidationError)
-from vidsift.features.validation.instruction_provider import \
-    InstructionProvider
-from vidsift.features.validation.pre_validation.metrics_counter import \
-    PreValidator
-from vidsift.features.validation.pre_validation.score_calculator import \
-    PreValidationScoreCalculator
-from vidsift.features.validation.transcript_validator.transcript_chunk_provider import \
-    TranscriptChunkProvider
-from vidsift.models.ai_json_requirements import (AIJSONBaseRequirements,
-                                                 AIJSONRuntimeRequirements)
+from vidsift.features.validation.errors import (
+    CustomInstructionsReadingError,
+    VideoValidationError,
+)
+from vidsift.features.validation.instruction_provider import InstructionProvider
+from vidsift.features.validation.pre_validation.metrics_counter import PreValidator
+from vidsift.features.validation.pre_validation.score_calculator import (
+    PreValidationScoreCalculator,
+)
+from vidsift.features.validation.transcript_validator.transcript_chunk_provider import (
+    TranscriptChunkProvider,
+)
+from vidsift.models.ai_json_requirements import (
+    AIJSONBaseRequirements,
+    AIJSONRuntimeRequirements,
+)
 from vidsift.models.ai_models import AIRequest
-from vidsift.models.validation.metadata_validation_result import \
-    MetadataValidationResult
+from vidsift.models.validation.metadata_validation_result import (
+    MetadataValidationResult,
+)
 from vidsift.models.validation.pre_validation_result import PreValidationResult
-from vidsift.models.validation.transcript_validation_result import \
-    TranscriptValidationResult
+from vidsift.models.validation.transcript_validation_result import (
+    TranscriptValidationResult,
+)
 from vidsift.models.validation.validation_result import ValidationResult
 from vidsift.models.video import InvalidVideoError, Video
 from vidsift.shared.AI.errors import AIError
@@ -138,10 +144,10 @@ class VideoValidator:
                     "validation_stage": "metadata",
                 },
             )
-            raise VideoValidationError(f"Metadata validation failed for video '{vid.video_id}' due to AI error: {str(e)}")
+            raise VideoValidationError(f"Metadata validation failed for video '{vid.video_id}' due to AI error: {e!s}")
         except CustomInstructionsReadingError as e:
             logger.exception(
-                f"Could not read custom instructions for video '{vid.video_id}': {str(e)}",
+                f"Could not read custom instructions for video '{vid.video_id}': {e!s}",
                 extra={
                     "event": LogEvent.VIDEO_VALIDATION_FAILED,
                     "video_id": vid.video_id,
@@ -149,7 +155,7 @@ class VideoValidator:
                     "validation_stage": "metadata"
                 }
             )
-            raise VideoValidationError(f"Metadata validation failed for video '{vid.video_id}' due to Custom instructions reading error: {str(e)}")
+            raise VideoValidationError(f"Metadata validation failed for video '{vid.video_id}' due to Custom instructions reading error: {e!s}")
 
     def validate_transcript(self, vid: Video, transcript: str) -> TranscriptValidationResult:
         """
@@ -193,10 +199,10 @@ class VideoValidator:
                     "validation_stage": "transcript",
                 },
             )
-            raise VideoValidationError(f"Transcript validation failed for video '{vid.video_id}' due to AI error: {str(e)}")
+            raise VideoValidationError(f"Transcript validation failed for video '{vid.video_id}' due to AI error: {e!s}")
         except CustomInstructionsReadingError as e:
             logger.exception(
-                f"Could not read custom instructions for video '{vid.video_id}': {str(e)}",
+                f"Could not read custom instructions for video '{vid.video_id}': {e!s}",
                 extra={
                     "event": LogEvent.VIDEO_VALIDATION_FAILED,
                     "video_id": vid.video_id,
@@ -204,7 +210,7 @@ class VideoValidator:
                     "validation_stage": "metadata"
                 }
             )
-            raise VideoValidationError(f"Metadata validation failed for video '{vid.video_id}' due to Custom instructions reading error: {str(e)}")
+            raise VideoValidationError(f"Metadata validation failed for video '{vid.video_id}' due to Custom instructions reading error: {e!s}")
 
     def validate_video(self, vid: Video, raw_transcript: str) -> ValidationResult:
 

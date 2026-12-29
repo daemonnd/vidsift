@@ -1,15 +1,14 @@
+from argparse import ArgumentTypeError
 from pathlib import Path
 from uuid import uuid7
 
 import pytest
-from argparse import ArgumentTypeError
 from portalocker import LOCK_EX, LOCK_NB, Lock, LockException
 
 from tests.fakes.fake_pipeline import FakeOrchestrator, FakeRunManager
-from vidsift.config.loader import load_config
 from vidsift.cli.commands.schedule import _positive_int
-from vidsift.features.video_processing.repository import \
-    VideoProcessingRepository
+from vidsift.config.loader import load_config
+from vidsift.features.video_processing.repository import VideoProcessingRepository
 from vidsift.runtime.lock_manager import LockManager
 from vidsift.runtime.scheduler import BackgroundServiceManager
 from vidsift.shared.run_manager import RunManager

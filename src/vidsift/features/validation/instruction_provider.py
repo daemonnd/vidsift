@@ -1,6 +1,5 @@
 from pathlib import Path
 
-
 from vidsift.features.validation.errors import CustomInstructionsReadingError
 from vidsift.shared.paths import VIDSIFT_CONFIG_CHANNEL_INSTR_DIR
 

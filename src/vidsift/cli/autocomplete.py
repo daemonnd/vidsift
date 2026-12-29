@@ -1,7 +1,6 @@
 from vidsift.config.errors import ConfigError
 from vidsift.config.loader import load_config
-from vidsift.features.video_processing.repository import \
-    VideoProcessingRepository
+from vidsift.features.video_processing.repository import VideoProcessingRepository
 
 
 def complete_channel_ids(prefix, parsed_args, **kwargs) -> list[str]:

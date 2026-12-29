@@ -114,7 +114,7 @@ def handle_process(args, config: AppConfig, run_id):
         try:
             vid: Video = metadata_collector.fetch_metadata(args.url)
         except InvalidVideoError as e:
-            logger.exception(f"InvalidVideoError: {str(e)}")
+            logger.exception(f"InvalidVideoError: {e!s}")
         else:
             try:
                 transcript = orchestrator.fetch_transcript(
@@ -137,7 +137,7 @@ def handle_process(args, config: AppConfig, run_id):
                     print(transcript)
             except Exception as e:
                 logger.exception(
-                    f"{type(e).__name__}: {str(e)}",
+                    f"{type(e).__name__}: {e!s}",
                     extra={
                         "video_id": vid.video_id,
                         "channel_id": vid.channel_id

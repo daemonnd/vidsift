@@ -40,25 +40,25 @@ class MetadataCollector:
             )
         except DownloadError as e:
             logger.exception(
-                f"DownloadError: Failed to fetch the data: {str(e)}",
+                f"DownloadError: Failed to fetch the data: {e!s}",
                 extra={
                     "event": LogEvent.METADATA_FETCH_FAILED,
                     "url": url,
                 },
             )
             raise MetadataCollectionError(
-                f"DownloadError: Failed to fetch the data: {str(e)}"
+                f"DownloadError: Failed to fetch the data: {e!s}"
             ) from e
         except KeyError as e:
             logger.exception(
-                f"KeyError: One of the required fields for creating a video object does not exist: {str(e)}",
+                f"KeyError: One of the required fields for creating a video object does not exist: {e!s}",
                 extra={
                     "event": LogEvent.METADATA_FETCH_FAILED,
                     "url": url,
                 },
             )
             raise MetadataCollectionError(
-                f"KeyError: One of the required fields for creating a video object does not exist: {str(e)}"
+                f"KeyError: One of the required fields for creating a video object does not exist: {e!s}"
             ) from e
         else:
             try:
@@ -73,14 +73,14 @@ class MetadataCollector:
                 }
             except KeyError as e:
                 logger.exception(
-                    f"KeyError: One of the required fields for creating a video object does not exist: {str(e)}",
+                    f"KeyError: One of the required fields for creating a video object does not exist: {e!s}",
                     extra={
                         "event": LogEvent.METADATA_FETCH_FAILED,
                         "url": url,
                     },
                 )
                 raise MetadataCollectionError(
-                    f"KeyError: One of the required fields for creating a video object does not exist: {str(e)}",
+                    f"KeyError: One of the required fields for creating a video object does not exist: {e!s}",
                 ) from e
 
             else:

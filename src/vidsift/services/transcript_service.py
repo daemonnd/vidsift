@@ -3,10 +3,12 @@ import logging
 from vidsift.config.models import AppConfig
 from vidsift.features.transcript.errors import TranscriptError
 from vidsift.features.transcript.providers.base import TranscriptProvider
-from vidsift.features.transcript.providers.transcript_api_provider import \
-    YoutubeTranscriptApiProvider
-from vidsift.features.transcript.providers.yt_dlp_provider import \
-    YtDlpTranscriptProvider
+from vidsift.features.transcript.providers.transcript_api_provider import (
+    YoutubeTranscriptApiProvider,
+)
+from vidsift.features.transcript.providers.yt_dlp_provider import (
+    YtDlpTranscriptProvider,
+)
 from vidsift.models.video import InvalidVideoError, Video
 from vidsift.shared.logging.log_event_fields import LogEvent
 
@@ -34,7 +36,7 @@ class TranscriptService:
 
             except TranscriptError as e:
                 logger.warning(
-                    f"Transcript fetching failed with provider {provider.get_provider_name()}: {str(e)}",
+                    f"Transcript fetching failed with provider {provider.get_provider_name()}: {e!s}",
                     extra={
                         "event": LogEvent.TRANSCRIPT_FETCH_FAILED,
                         "video_id": video.video_id,
@@ -47,7 +49,7 @@ class TranscriptService:
                 raise
             except Exception as e:
                 logger.warning(
-                    f"Unexpected exception while fetching transcript with provider {provider.get_provider_name()}: {str(e)}",
+                    f"Unexpected exception while fetching transcript with provider {provider.get_provider_name()}: {e!s}",
                     extra={
                         "event": LogEvent.TRANSCRIPT_FETCH_FAILED,
                         "video_id": video.video_id,

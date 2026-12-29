@@ -1,5 +1,5 @@
 import collections
-from typing import Generator, Tuple
+from collections.abc import Generator
 
 from vidsift.config.models import AppConfig
 from vidsift.features.validation.errors import NoMiddleChunkError
@@ -18,7 +18,7 @@ class TranscriptChunkProvider:
         Returns a tuple of the list of the first two chunks and the total number of chunks.
         Can raise an EmptyTranscriptError if the transcript is empty and cannot be chunked.
         """
-        chunks: Generator[Tuple[str, int], None, None] = self.transcript_chunk_generator.build_chunks(
+        chunks: Generator[tuple[str, int]] = self.transcript_chunk_generator.build_chunks(
             sentences=self.transcript_chunk_generator.split_into_sentences(transcript=transcript)
         )
 
@@ -43,7 +43,7 @@ class TranscriptChunkProvider:
         Method to get one middle chunk of the transcript for validation.
         Returns the middle chunk as a string.
         """
-        chunks: Generator[Tuple[str, int], None, None] = self.transcript_chunk_generator.build_chunks(
+        chunks: Generator[tuple[str, int]] = self.transcript_chunk_generator.build_chunks(
             sentences=self.transcript_chunk_generator.split_into_sentences(transcript=transcript)
         )
         for chunk, chunk_index in chunks:
@@ -52,7 +52,7 @@ class TranscriptChunkProvider:
 
         raise NoMiddleChunkError("No middle chunk found in the transcript.")
 
-    def remove_duplication(self, first_chunks: list[str], last_chunks) -> Tuple[list[str], list[str]]:
+    def remove_duplication(self, first_chunks: list[str], last_chunks) -> tuple[list[str], list[str]]:
         for chunk in first_chunks:
             if chunk in last_chunks:
                 last_chunks.remove(chunk)

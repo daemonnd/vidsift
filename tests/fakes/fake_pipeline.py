@@ -1,10 +1,13 @@
-from typing import Generator, Literal
+from collections.abc import Generator
+from typing import Literal
 
 from vidsift.config.models import AppConfig
 from vidsift.features.summary.errors import SummaryError
 from vidsift.features.transcript.errors import TranscriptError
-from vidsift.features.validation.errors import (CustomInstructionsReadingError,
-                                                VideoValidationError)
+from vidsift.features.validation.errors import (
+    CustomInstructionsReadingError,
+    VideoValidationError,
+)
 from vidsift.ingestion.errors import VideoDataCollectionError
 from vidsift.models.validation.validation_result import ValidationResult
 from vidsift.models.video import Video
@@ -21,7 +24,7 @@ class FakeDataCollector:
             raise VideoDataCollectionError(
                 "The given channel id list is empty, no data can be collected"
             )
-    def get_videos_to_process(self) -> Generator[tuple[Video, DiscoverySource], None, None]:
+    def get_videos_to_process(self) -> Generator[tuple[Video, DiscoverySource]]:
         for vid in self.videos:
             self.fetched_videos += 1
             yield vid

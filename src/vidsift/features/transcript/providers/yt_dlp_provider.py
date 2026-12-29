@@ -8,10 +8,12 @@ from yt_dlp import YoutubeDL
 from yt_dlp.utils import DownloadCancelled, DownloadError
 
 from vidsift.config.models import AppConfig
-from vidsift.features.transcript.errors import (TranscriptDownloadError,
-                                                TranscriptError,
-                                                TranscriptNotFoundError,
-                                                VTTFileReadingError)
+from vidsift.features.transcript.errors import (
+    TranscriptDownloadError,
+    TranscriptError,
+    TranscriptNotFoundError,
+    VTTFileReadingError,
+)
 from vidsift.features.transcript.providers.base import TranscriptProvider
 from vidsift.models.video import InvalidVideoError, Video
 from vidsift.shared.config_helpers import get_js_runtimes_config
@@ -63,7 +65,7 @@ class YtDlpTranscriptProvider(TranscriptProvider):
                 ydl.extract_info(video_url, download=True)
             except DownloadError as e:
                 logger.exception(
-                    f"Transcript provider failed: {str(e)}",
+                    f"Transcript provider failed: {e!s}",
                     extra={
                         "event": LogEvent.TRANSCRIPT_PROVIDER_FAILED,
                         "video_id": video_id,
@@ -73,7 +75,7 @@ class YtDlpTranscriptProvider(TranscriptProvider):
                 raise TranscriptDownloadError(str(e))
             except DownloadCancelled as e:
                 logger.exception(
-                    f"Transcript provider cancelled: {str(e)}",
+                    f"Transcript provider cancelled: {e!s}",
                     extra={
                         "event": LogEvent.TRANSCRIPT_PROVIDER_FAILED,
                         "video_id": video_id,
@@ -83,7 +85,7 @@ class YtDlpTranscriptProvider(TranscriptProvider):
                 raise TranscriptDownloadError(str(e))
             except Exception as e:
                 logger.exception(
-                    f"Transcript provider unknown error: {str(e)}",
+                    f"Transcript provider unknown error: {e!s}",
                     extra={
                         "event": LogEvent.TRANSCRIPT_PROVIDER_FAILED,
                         "video_id": video_id,
@@ -131,11 +133,11 @@ class YtDlpTranscriptProvider(TranscriptProvider):
                 vtt_content = file.read()
         except FileNotFoundError:
             raise TranscriptNotFoundError(
-                f"No .vtt transcript found under {str(vtt_file)}"
+                f"No .vtt transcript found under {vtt_file!s}"
             )
         except PermissionError:
             raise VTTFileReadingError(
-                f"Reading permissions are missing for {str(vtt_file)}"
+                f"Reading permissions are missing for {vtt_file!s}"
             )
         else:
             vtt_content_list: list[str] = vtt_content.splitlines()
@@ -187,7 +189,7 @@ class YtDlpTranscriptProvider(TranscriptProvider):
             raise
         except TranscriptNotFoundError as e:
             logger.warning(
-                f"TranscriptNotFoundError: {str(e)}",
+                f"TranscriptNotFoundError: {e!s}",
                 extra={
                     "event": LogEvent.TRANSCRIPT_FETCH_FAILED,
                     "video_id": video.video_id,
@@ -198,7 +200,7 @@ class YtDlpTranscriptProvider(TranscriptProvider):
             )
         except TranscriptDownloadError as e:
             logger.warning(
-                f"TranscriptDownloadError: Failed to download transcript: {str(e)}",
+                f"TranscriptDownloadError: Failed to download transcript: {e!s}",
                 extra={
                     "event": LogEvent.TRANSCRIPT_FETCH_FAILED,
                     "video_id": video.video_id,
@@ -209,18 +211,18 @@ class YtDlpTranscriptProvider(TranscriptProvider):
             )
         except VTTFileReadingError as e:
             logger.warning(
-                f"VTTFileReadingError: Failed to read transcript file: {str(e)}",
+                f"VTTFileReadingError: Failed to read transcript file: {e!s}",
                 extra={
                     "event": LogEvent.TRANSCRIPT_FETCH_FAILED,
                     "video_id": video.video_id,
                 },
             )
             raise TranscriptError(
-                f"TranscriptError: Failed to download the transcript of {video.video_id}: {str(e)}"
+                f"TranscriptError: Failed to download the transcript of {video.video_id}: {e!s}"
             )
         except TranscriptError as e:
             logger.warning(
-                f"TranscriptError: Failed to fetch transcript: {str(e)}",
+                f"TranscriptError: Failed to fetch transcript: {e!s}",
                 extra={
                     "event": LogEvent.TRANSCRIPT_FETCH_FAILED,
                     "video_id": video.video_id,
@@ -229,14 +231,14 @@ class YtDlpTranscriptProvider(TranscriptProvider):
             raise
         except Exception as e:
             logger.warning(
-                f"Exception: Failed to fetch transcript: {str(e)}",
+                f"Exception: Failed to fetch transcript: {e!s}",
                 extra={
                     "event": LogEvent.TRANSCRIPT_FETCH_FAILED,
                     "video_id": video.video_id,
                 },
             )
             raise TranscriptError(
-                f"TranscriptError: Failed to download the transcript of {video.video_id}: {str(e)}"
+                f"TranscriptError: Failed to download the transcript of {video.video_id}: {e!s}"
             )
         else:
             return transcript_str

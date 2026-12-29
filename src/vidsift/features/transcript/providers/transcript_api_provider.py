@@ -1,14 +1,20 @@
 import logging
 
 from youtube_transcript_api import FetchedTranscript, YouTubeTranscriptApi
-from youtube_transcript_api._errors import (CookieError, InvalidVideoId,
-                                            IpBlocked, RequestBlocked,
-                                            VideoUnavailable)
+from youtube_transcript_api._errors import (
+    CookieError,
+    InvalidVideoId,
+    IpBlocked,
+    RequestBlocked,
+    VideoUnavailable,
+)
 
-from vidsift.features.transcript.errors import (TranscriptError,
-                                                TranscriptFetchingBlockedError,
-                                                TranscriptFetchingError,
-                                                TranscriptNotAvailibleError)
+from vidsift.features.transcript.errors import (
+    TranscriptError,
+    TranscriptFetchingBlockedError,
+    TranscriptFetchingError,
+    TranscriptNotAvailibleError,
+)
 from vidsift.features.transcript.providers.base import TranscriptProvider
 from vidsift.models.video import InvalidVideoError, Video
 from vidsift.shared.logging.log_event_fields import LogEvent
@@ -128,7 +134,7 @@ class YoutubeTranscriptApiProvider(TranscriptProvider):
                     "provider": self.get_provider_name(),
                 }, exc_info=True
             )
-            raise TranscriptError(f"TranscriptError: Failed to download the transcript of {video.video_id}: {str(e)}")
+            raise TranscriptError(f"TranscriptError: Failed to download the transcript of {video.video_id}: {e!s}")
         except Exception as e:
             logger.warning(
                 "Unexpected exception while fetching and downloading transcript.",
@@ -139,7 +145,7 @@ class YoutubeTranscriptApiProvider(TranscriptProvider):
                     "provider": self.get_provider_name(),
                 }, exc_info=True
             )
-            raise TranscriptError(f"TranscriptError: Failed to download the transcript of {video.video_id}: {str(e)}")
+            raise TranscriptError(f"TranscriptError: Failed to download the transcript of {video.video_id}: {e!s}")
         except BaseException:
             raise
         else:

@@ -1,4 +1,4 @@
-from typing import Generator
+from collections.abc import Generator
 
 from yt_dlp import YoutubeDL
 
@@ -31,7 +31,7 @@ class YtDlpUrlCollector:
     def get_channel_url(self, channel_id: str) -> str:
         return f"https://www.youtube.com/channel/{channel_id}/videos"  # only videos
 
-    def parse_one_channel(self, channel_id: str) -> Generator[Video, None, None]:
+    def parse_one_channel(self, channel_id: str) -> Generator[Video]:
         try:
             info = self.ydl.extract_info(
                 url=self.get_channel_url(channel_id=channel_id),
@@ -41,7 +41,7 @@ class YtDlpUrlCollector:
                 vid = Video(
                     title=str(video.get("title")),
                     url=f"https://www.youtube.com/watch?v={video.get('id')}",
-                    author=str(),  # self.channel_lookup.get(""),
+                    author="",  # self.channel_lookup.get(""),
                     published=str(video.get("upload_date")),
                     video_id=video.get("id"),
                     channel_id=channel_id,

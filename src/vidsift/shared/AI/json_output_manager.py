@@ -4,11 +4,16 @@ import logging
 from pydantic import ValidationError
 
 from vidsift.config.models import AppConfig
-from vidsift.models.ai_json_requirements import (AIJSONBaseRequirements,
-                                                 AIJSONRuntimeRequirements)
+from vidsift.models.ai_json_requirements import (
+    AIJSONBaseRequirements,
+    AIJSONRuntimeRequirements,
+)
 from vidsift.models.ai_models import AIRequest
-from vidsift.shared.AI.errors import (AIError, EmptyAIResponseError,
-                                      InvalidAIResponseFormatError)
+from vidsift.shared.AI.errors import (
+    AIError,
+    EmptyAIResponseError,
+    InvalidAIResponseFormatError,
+)
 from vidsift.shared.AI.executor import AIExecutor
 from vidsift.shared.AI.prompt_manager import PromptManager
 from vidsift.shared.logging.log_event_fields import LogEvent
@@ -179,7 +184,7 @@ class AIJsonOutputManager:
                 },
             )
 
-            raise InvalidAIResponseFormatError(f"AI output invalid, invalid JSON syntax: {str(e)}")
+            raise InvalidAIResponseFormatError(f"AI output invalid, invalid JSON syntax: {e!s}")
 
         except ValidationError as e:
             logger.warning(
@@ -191,4 +196,4 @@ class AIJsonOutputManager:
                 },
             )
 
-            raise InvalidAIResponseFormatError(f"Wrong JSON output structure: {str(e)}")
+            raise InvalidAIResponseFormatError(f"Wrong JSON output structure: {e!s}")

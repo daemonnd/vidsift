@@ -1,14 +1,13 @@
 import subprocess
 from subprocess import CalledProcessError
 
-
 from vidsift.features.service.base import VidsiftService
 from vidsift.features.service.errors import ServiceError
 from vidsift.shared.paths import (
-    USER_BIN_DIR,
+    LINUX_BIN_PATH,
     SYSTEMD_SERVICE_PATH,
     SYSTEMD_USER_CONFIG_DIR,
-    LINUX_BIN_PATH,
+    USER_BIN_DIR,
 )
 
 
@@ -44,7 +43,7 @@ WantedBy=default.target
             )
         except CalledProcessError as e:
             raise ServiceError(
-                f"Failed to enable systemd vidsift user service: {str(e)}"
+                f"Failed to enable systemd vidsift user service: {e!s}"
             ) from e
 
     def uninstall_service(self) -> None:
@@ -56,7 +55,7 @@ WantedBy=default.target
             )
         except CalledProcessError as e:
             raise ServiceError(
-                f"Failed to disable systemd vidsift user service: {str(e)}"
+                f"Failed to disable systemd vidsift user service: {e!s}"
             ) from e
         if SYSTEMD_SERVICE_PATH.is_file():
             SYSTEMD_SERVICE_PATH.unlink()
@@ -72,7 +71,7 @@ WantedBy=default.target
             )
         except CalledProcessError as e:
             raise ServiceError(
-                f"Failed to start systemd vidsift user service: {str(e)}"
+                f"Failed to start systemd vidsift user service: {e!s}"
             ) from e
 
     def stop_service(self) -> None:
@@ -82,7 +81,7 @@ WantedBy=default.target
             )
         except CalledProcessError as e:
             raise ServiceError(
-                f"Failed to stop systemd vidsift user service: {str(e)}"
+                f"Failed to stop systemd vidsift user service: {e!s}"
             ) from e
 
     def restart_service(self) -> None:
@@ -92,7 +91,7 @@ WantedBy=default.target
             )
         except CalledProcessError as e:
             raise ServiceError(
-                f"Failed to restart systemd vidsift user service: {str(e)}"
+                f"Failed to restart systemd vidsift user service: {e!s}"
             ) from e
 
     def get_status(self) -> str:

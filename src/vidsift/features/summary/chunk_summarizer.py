@@ -116,7 +116,7 @@ class ChunkSummaryManager:
 
             except SummaryError as e:
                 logger.warning(
-                    f"Failed to summarize transcript chunk, some important information in the final summary may be missing: {str(e)}",
+                    f"Failed to summarize transcript chunk, some important information in the final summary may be missing: {e!s}",
                     extra={
                         "event": LogEvent.CHUNK_SUMMARIZATION_FAILED,
                         "video_id": video_id,

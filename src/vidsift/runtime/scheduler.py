@@ -46,7 +46,7 @@ class BackgroundServiceManager:
                     self.orchestrator.run()
                 except SystemExit as e:
                     logger.info(
-                        f"Orchestrator terminated: {str(e)}",
+                        f"Orchestrator terminated: {e!s}",
                         extra={
                             "event": LogEvent.ORCHESTRATOR_STOPPED,
                         }
@@ -70,7 +70,7 @@ class BackgroundServiceManager:
 
         except LockingError as e:
             logger.exception(
-                f"LockingError: {str(e)}",
+                f"LockingError: {e!s}",
                 extra={
                     "event": LogEvent.LOCK_FAILED,
                 }

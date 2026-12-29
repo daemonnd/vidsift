@@ -1,10 +1,7 @@
-from typing import Tuple
 
 from vidsift.config.models import AppConfig
-from vidsift.features.validation.pre_validation.metrics_counter import \
-    PreValidator
+from vidsift.features.validation.pre_validation.metrics_counter import PreValidator
 from vidsift.models.validation.pre_validation_result import PreValidationResult
-from vidsift.models.video import Video
 
 METRIC_AMOUNT: int = 5
 
@@ -18,7 +15,7 @@ class PreValidationScoreCalculator:
 
         self.validator: PreValidator = PreValidator()
 
-    def calculate_score(self, result: PreValidationResult) -> Tuple[float, str]:
+    def calculate_score(self, result: PreValidationResult) -> tuple[float, str]:
         """
         Calculate the pre-validation score based on the pre-validation result.
         The score is a value between 0 and 1, where 1 means the video is very likely to be clickbait, and 0 means it is not clickbait.
@@ -33,7 +30,7 @@ class PreValidationScoreCalculator:
         return sum_weak_signals / sum_all_weights, f"{sum_weak_signals} weak signals weight out of {sum_all_weights} total weight which is {sum_weak_signals / sum_all_weights:.2f} score"
 
 
-    def check_suspicious_metric(self, result: PreValidationResult) -> Tuple[bool, str]:
+    def check_suspicious_metric(self, result: PreValidationResult) -> tuple[bool, str]:
         """
         Method to check if any of the pre-validation metrics are above the threshold, if so, return True and the reason, otherwise return False and an empty string
         """

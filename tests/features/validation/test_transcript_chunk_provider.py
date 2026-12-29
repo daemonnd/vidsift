@@ -3,8 +3,9 @@ from pathlib import Path
 import pytest
 
 from vidsift.config.loader import load_config
-from vidsift.features.validation.transcript_validator.transcript_chunk_provider import \
-    TranscriptChunkProvider
+from vidsift.features.validation.transcript_validator.transcript_chunk_provider import (
+    TranscriptChunkProvider,
+)
 
 
 @pytest.fixture()

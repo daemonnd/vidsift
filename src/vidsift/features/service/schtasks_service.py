@@ -1,6 +1,5 @@
 import subprocess
 
-
 from vidsift.features.service.base import VidsiftService
 from vidsift.features.service.errors import ServiceExecutionError
 from vidsift.shared.paths import WIN_BIN_PATH

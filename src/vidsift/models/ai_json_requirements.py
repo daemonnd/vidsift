@@ -1,10 +1,12 @@
 from dataclasses import dataclass
 
 from vidsift.models.ai_models import AIRequest
-from vidsift.models.validation.metadata_validation_result import \
-    MetadataValidationResult
-from vidsift.models.validation.transcript_validation_result import \
-    TranscriptValidationResult
+from vidsift.models.validation.metadata_validation_result import (
+    MetadataValidationResult,
+)
+from vidsift.models.validation.transcript_validation_result import (
+    TranscriptValidationResult,
+)
 
 
 @dataclass

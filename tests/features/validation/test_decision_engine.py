@@ -1,10 +1,11 @@
 
 from vidsift.features.validation.decision_engine import DecisionEngine
-from vidsift.models.validation.metadata_validation_result import \
-    MetadataValidationResult
-from vidsift.models.validation.transcript_validation_result import \
-    TranscriptValidationResult
-from vidsift.models.video import Video
+from vidsift.models.validation.metadata_validation_result import (
+    MetadataValidationResult,
+)
+from vidsift.models.validation.transcript_validation_result import (
+    TranscriptValidationResult,
+)
 
 # Metadata validation test cases
 

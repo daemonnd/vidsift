@@ -1,6 +1,5 @@
 import pytest
 
-from vidsift.models.video import Video
 from vidsift.services.transcript_service import TranscriptService
 
 

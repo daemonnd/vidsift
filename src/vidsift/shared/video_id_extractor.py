@@ -16,7 +16,7 @@ class VideoIDExtractor:
             url_parts: list[str] = url.split("v=")
             return url_parts[1].split("&")[0]
         except Exception as e:
-            logger.exception(f"Failed to extract the video id of url '{url}', make sure it is an actual youtube video url: {str(e)}")
+            logger.exception(f"Failed to extract the video id of url '{url}', make sure it is an actual youtube video url: {e!s}")
             raise
 
 if __name__ == "__main__":

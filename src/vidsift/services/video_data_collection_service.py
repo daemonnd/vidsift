@@ -1,11 +1,10 @@
 import logging
-from typing import Generator
+from collections.abc import Generator
 
 from feedparser import FeedParserDict
 
 from vidsift.config.models import AppConfig
-from vidsift.ingestion.errors import (IngestionEnrichmentError,
-                                      VideoDataCollectionError)
+from vidsift.ingestion.errors import IngestionEnrichmentError, VideoDataCollectionError
 from vidsift.ingestion.ingestion_enrichment import IngestionEnrichment
 from vidsift.ingestion.rss_url_collector import RSSUrlCollector
 from vidsift.ingestion.yt_dlp_url_collector import YtDlpUrlCollector
@@ -28,7 +27,7 @@ class VideoDataCollection:
 
     def get_videos_to_process(
         self,
-    ) -> Generator[tuple[Video, DiscoverySource], None, None]:
+    ) -> Generator[tuple[Video, DiscoverySource]]:
         rss_collector: RSSUrlCollector = RSSUrlCollector(
             channel_id_list=self.channel_id_list, config=self.config
         )
@@ -70,7 +69,7 @@ class VideoDataCollection:
 
                 except VideoDataCollectionError as e:
                     logger.warning(
-                        f"Failed to collect video data from RSS feed: {str(e)}",
+                        f"Failed to collect video data from RSS feed: {e!s}",
                         extra={
                             "event": LogEvent.RSS_CHANNEL_FETCH_FAILED,
                             "channel_id": channel,
@@ -96,7 +95,7 @@ class VideoDataCollection:
 
                     except VideoDataCollectionError as e:
                         logger.warning(
-                            f"Failed to collect video data for channel id {channel}: {str(e)}",
+                            f"Failed to collect video data for channel id {channel}: {e!s}",
                             exc_info=True,
                             extra={
                                 "event": LogEvent.YT_DLP_CHANNEL_FETCH_FAILED,

@@ -4,8 +4,7 @@ from rich.console import Console
 
 from vidsift.cli.autocomplete import complete_channel_ids, complete_video_ids
 from vidsift.features.video_processing.errors import VideoProcessingError
-from vidsift.features.video_processing.repository import \
-    VideoProcessingRepository
+from vidsift.features.video_processing.repository import VideoProcessingRepository
 from vidsift.models.video_record import VideoProcessingStatus
 from vidsift.shared.logging.log_event_fields import LogEvent
 from vidsift.shared.paths import PROCESSED_VIDEOS_DB
@@ -133,7 +132,7 @@ def handle_videos_set_status(args, config, run_id):
             else:
                 repo.set_status(args.video_id, target_status, reset_attempts=False)
     except VideoProcessingError as e:
-        logger.exception(f"Error while trying to set the status of video id '{args.video_id}' to status '{args.status}': {str(e)}", extra={"event": LogEvent.VIDEO_PROCESSING_ERROR})
+        logger.exception(f"Error while trying to set the status of video id '{args.video_id}' to status '{args.status}': {e!s}", extra={"event": LogEvent.VIDEO_PROCESSING_ERROR})
 
     finally:
         repo.close()

@@ -28,6 +28,6 @@ class FinalSummarizer:
             )
             return str(self.ai_executor.generate(request=ai_request).content)
         except AIError as e:
-            raise AIError(f"An error occurred while summarizing the transcript: {str(e)}") from e
+            raise AIError(f"An error occurred while summarizing the transcript: {e!s}") from e
 
 

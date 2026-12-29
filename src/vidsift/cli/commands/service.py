@@ -61,5 +61,5 @@ def handle_background_service(args, config, run_id):
         else:
             bg_runner_service.get_status()
     except Exception as e:
-        logger.exception(f"{type(e).__name__}: {str(e)}")
+        logger.exception(f"{type(e).__name__}: {e!s}")
         raise

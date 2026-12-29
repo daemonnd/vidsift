@@ -2,10 +2,9 @@ import logging
 from logging.handlers import TimedRotatingFileHandler
 from pathlib import Path
 
-
 from vidsift.config.models import AppConfig
 from vidsift.shared.logging.filters import ConsoleDependencyFilter, FileDependencyFilter
-from vidsift.shared.logging.formatters import JSONFormatter, ConsoleFormatter
+from vidsift.shared.logging.formatters import ConsoleFormatter, JSONFormatter
 from vidsift.shared.logging.handlers import RichConsoleHandler
 from vidsift.shared.paths import VIDSIFT_LOG_DIR, VIDSIFT_LOG_FILE
 

@@ -35,7 +35,7 @@ class SummarizationService:
             raise SummaryError(
                 f"An Error occured while summarizing chunks of the transcript: {e}"
             ) from e
-        except NoImportantInfoError as e:
+        except NoImportantInfoError:
             raise
         # a SummaryError can propagate, cause if will be caught later, in the vidsift pipeline
 
@@ -46,7 +46,7 @@ class SummarizationService:
             )
         except OSError as e:
             raise SummaryError(
-                f"OSError: Failed to create directory at {self.config.summarization.output_dir}: {str(e)}"
+                f"OSError: Failed to create directory at {self.config.summarization.output_dir}: {e!s}"
             ) from e
         else:
             dest_file_name = f"{vid.title}_{vid.video_id}.md"
@@ -57,7 +57,7 @@ class SummarizationService:
                 dest_file.touch(exist_ok=False)
             except FileExistsError as e:
                 raise SummaryError(
-                    f"FileExistsError: Failed to store the summary at {dest_file}: {str(e)}"
+                    f"FileExistsError: Failed to store the summary at {dest_file}: {e!s}"
                 )
             else:
                 if self.config.summarization.show_metadata_on_summary:
@@ -102,7 +102,7 @@ class SummarizationService:
             )
         except NoImportantInfoError as e:
             logger.warning(
-                f"Video with video id '{vid.video_id}' did not contain any important information for a summary: {str(e)}. It will be marked as done even though no summary was created.",
+                f"Video with video id '{vid.video_id}' did not contain any important information for a summary: {e!s}. It will be marked as done even though no summary was created.",
                 exc_info=True,
                 extra={
                     "event": LogEvent.VIDEO_SUMMARIZATION_SKIPPED,

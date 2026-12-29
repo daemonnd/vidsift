@@ -15,7 +15,6 @@ from vidsift.config.errors import (
     InvalidConfigError,
 )
 from vidsift.config.models import AppConfig
-
 from vidsift.shared.paths import VIDSIFT_CONFIG_FILE_PATH
 
 
@@ -25,21 +24,21 @@ def load_config(config_path: Path = VIDSIFT_CONFIG_FILE_PATH) -> AppConfig:
             return AppConfig.model_validate(tomllib.load(f))
     except TOMLDecodeError as e:
         raise InvalidConfigError(
-            f"Unable to decode TOML in {config_path}: {str(e)}"
+            f"Unable to decode TOML in {config_path}: {e!s}"
         ) from e
     except UnicodeDecodeError as e:
-        raise InvalidConfigError(f"Unable to decode TOML in {config_path}: {str(e)}")
+        raise InvalidConfigError(f"Unable to decode TOML in {config_path}: {e!s}")
     except IsADirectoryError as e:
         raise ConfigFileNotFoundError(
-            f"The config file is a directory: {str(e)}"
+            f"The config file is a directory: {e!s}"
         ) from e
     except FileNotFoundError as e:
         raise ConfigFileNotFoundError(
-            f"The config file has not been found at {config_path}: {str(e)}. You may need to run `vidsift init` for getting the default config"
+            f"The config file has not been found at {config_path}: {e!s}. You may need to run `vidsift init` for getting the default config"
         ) from e
     except PermissionError as e:
         raise ConfigFilePermissionError(
-            f"Permission Error while opening the config file at {config_path}: {str(e)}"
+            f"Permission Error while opening the config file at {config_path}: {e!s}"
         ) from e
     except ValidationError as e:
-        raise ConfigValidationError(f"The Config seems to be wrong: {str(e)}") from e
+        raise ConfigValidationError(f"The Config seems to be wrong: {e!s}") from e

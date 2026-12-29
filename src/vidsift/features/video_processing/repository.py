@@ -1,17 +1,20 @@
 import datetime
 import sqlite3
+from collections.abc import Generator
 from pathlib import Path
 from sqlite3 import Connection, Cursor, IntegrityError, OperationalError
-from typing import Generator, Literal
+from typing import Literal
 
 from pydantic import ValidationError
 
 from vidsift.config.models import AppConfig
 from vidsift.features.video_processing.errors import (
-    DBWritingError, VideoIDNotFoundError, VideoProcessingDataValidationError)
+    DBWritingError,
+    VideoIDNotFoundError,
+    VideoProcessingDataValidationError,
+)
 from vidsift.models.video import Video
-from vidsift.models.video_record import (VideoProcessingRecord,
-                                         VideoProcessingStatus)
+from vidsift.models.video_record import VideoProcessingRecord, VideoProcessingStatus
 from vidsift.shared.paths import PROCESSED_VIDEOS_DB
 
 
@@ -80,11 +83,11 @@ class VideoProcessingRepository:
             self.conn.commit()
         except IntegrityError as e:
             raise DBWritingError(
-                f"Failed to write to DB while setting the status to data_enriching because a database operand violated a constraint: {str(e)}"
+                f"Failed to write to DB while setting the status to data_enriching because a database operand violated a constraint: {e!s}"
             ) from e
         except OperationalError as e:
             raise DBWritingError(
-                f"Failed to write to DB while setting the status to data_enriching because of an operational Error: {str(e)}"
+                f"Failed to write to DB while setting the status to data_enriching because of an operational Error: {e!s}"
             ) from e
 
     def save_validation_result(
@@ -125,11 +128,11 @@ class VideoProcessingRepository:
                 )
         except IntegrityError as e:
             raise DBWritingError(
-                f"Failed to write to DB while updating the status after validation because a database operand violated a constraint: {str(e)}"
+                f"Failed to write to DB while updating the status after validation because a database operand violated a constraint: {e!s}"
             ) from e
         except OperationalError as e:
             raise DBWritingError(
-                f"Failed to write to DB while updating the status after validation because of an operational Error: {str(e)}"
+                f"Failed to write to DB while updating the status after validation because of an operational Error: {e!s}"
             ) from e
 
     def update_after_done(
@@ -167,11 +170,11 @@ class VideoProcessingRepository:
                 )
         except IntegrityError as e:
             raise DBWritingError(
-                f"Failed to write to DB while updating the status after the video with id {video_id} has been {decision}, because a database operand violated a constraint: {str(e)}"
+                f"Failed to write to DB while updating the status after the video with id {video_id} has been {decision}, because a database operand violated a constraint: {e!s}"
             ) from e
         except OperationalError as e:
             raise DBWritingError(
-                f"Failed to write to DB while updating the status after the video with id {video_id} has been {decision}, because of an operational Error: {str(e)}"
+                f"Failed to write to DB while updating the status after the video with id {video_id} has been {decision}, because of an operational Error: {e!s}"
             ) from e
 
     def del_row(self, video_id: str):
@@ -199,11 +202,11 @@ class VideoProcessingRepository:
                 )
         except IntegrityError as e:
             raise DBWritingError(
-                f"Failed to write to DB while deleting row with video id {video_id} because a database operand violated a constraint: {str(e)}"
+                f"Failed to write to DB while deleting row with video id {video_id} because a database operand violated a constraint: {e!s}"
             )
         except OperationalError as e:
             raise DBWritingError(
-                f"Failed to write to DB while deleting row with video id {video_id} because of an operational Error: {str(e)}"
+                f"Failed to write to DB while deleting row with video id {video_id} because of an operational Error: {e!s}"
             ) from e
 
     def mark_failed(
@@ -272,11 +275,11 @@ class VideoProcessingRepository:
                     )
         except IntegrityError as e:
             raise DBWritingError(
-                f"Failed to write to DB while updating the status after validation because a database operand violated a constraint: {str(e)}"
+                f"Failed to write to DB while updating the status after validation because a database operand violated a constraint: {e!s}"
             )
         except OperationalError as e:
             raise DBWritingError(
-                f"Failed to write to DB while updating the status after validation because of an operational Error: {str(e)}"
+                f"Failed to write to DB while updating the status after validation because of an operational Error: {e!s}"
             ) from e
 
     def get(self, video_id: str) -> VideoProcessingRecord | None:
@@ -292,7 +295,7 @@ class VideoProcessingRepository:
             return VideoProcessingRecord.model_validate(dict(row))
         except ValidationError as e:
             raise VideoProcessingDataValidationError(
-                f"Failed to return results because of a ValidationError from pydantic: {str(e)}"
+                f"Failed to return results because of a ValidationError from pydantic: {e!s}"
             ) from e
 
     def exists(self, video_id: str) -> bool:
@@ -320,7 +323,7 @@ class VideoProcessingRepository:
             "validating",
             "data_enriching",
         ],
-    ) -> Generator[VideoProcessingRecord, None, None]:
+    ) -> Generator[VideoProcessingRecord]:
         """
         Method to get a list of the videos interrupted
         """
@@ -339,12 +342,12 @@ class VideoProcessingRepository:
                 yield VideoProcessingRecord.model_validate(dict(row))
             except ValidationError as e:
                 raise VideoProcessingDataValidationError(
-                    f"Failed to get the data of a video because of a ValidationError, database seems corrupt: {str(e)}"
+                    f"Failed to get the data of a video because of a ValidationError, database seems corrupt: {e!s}"
                 ) from e
 
     def get_by_channelid(
         self, channel_id: str
-    ) -> Generator[VideoProcessingRecord, None, None]:
+    ) -> Generator[VideoProcessingRecord]:
         parameters: tuple = (channel_id,)
         rows = self.cur.execute(
             """
@@ -360,10 +363,10 @@ class VideoProcessingRepository:
                 yield VideoProcessingRecord.model_validate(dict(row))
             except ValidationError as e:
                 raise VideoProcessingDataValidationError(
-                    f"Failed to get the data of a video because of a ValidationError, database seems corrupt: {str(e)}"
+                    f"Failed to get the data of a video because of a ValidationError, database seems corrupt: {e!s}"
                 ) from e
 
-    def get_all(self) -> Generator[VideoProcessingRecord, None, None]:
+    def get_all(self) -> Generator[VideoProcessingRecord]:
         rows = self.cur.execute("""
         SELECT * FROM processed_videos
         """).fetchall()
@@ -374,10 +377,10 @@ class VideoProcessingRepository:
                 yield VideoProcessingRecord.model_validate(dict(row))
             except ValidationError as e:
                 raise VideoProcessingDataValidationError(
-                    f"Failed to get the data of a video because of a ValidationError, database seems corrupt: {str(e)}"
+                    f"Failed to get the data of a video because of a ValidationError, database seems corrupt: {e!s}"
                 ) from e
 
-    def get_video_ids_by_prefix(self, prefix: str) -> Generator[str, None, None]:
+    def get_video_ids_by_prefix(self, prefix: str) -> Generator[str]:
         """
         Method to only return video ids that match the prefix. used for autocompletion.
         """
@@ -430,11 +433,11 @@ class VideoProcessingRepository:
                 )
         except IntegrityError as e:
             raise DBWritingError(
-                f"Failed to write to DB while updating the status to {status} for {video_id} because a database operand violated a constraint: {str(e)}"
+                f"Failed to write to DB while updating the status to {status} for {video_id} because a database operand violated a constraint: {e!s}"
             )
         except OperationalError as e:
             raise DBWritingError(
-                f"Failed to write to DB while updating the status to {status} for {video_id} because of an operational Error: {str(e)}"
+                f"Failed to write to DB while updating the status to {status} for {video_id} because of an operational Error: {e!s}"
             ) from e
 
     def close(self) -> None:

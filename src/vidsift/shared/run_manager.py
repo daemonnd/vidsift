@@ -9,7 +9,6 @@ from uuid import UUID
 
 from vidsift.runtime.lock_manager import LockManager
 from vidsift.shared.logging.log_event_fields import LogEvent
-from vidsift.shared.paths import VIDSIFT_LOG_FILE
 
 logger = logging.getLogger(__name__)
 

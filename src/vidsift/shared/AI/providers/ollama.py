@@ -22,7 +22,7 @@ class OllamaProvider(AIProvider):
                     raise AIRequestError(f"Invalid base url: {self.config.base_url}")
             except ConnectionError as e:
                 raise AIRequestError(
-                    f"Failed to connect to base url '{self.config.base_url}': {str(e)}"
+                    f"Failed to connect to base url '{self.config.base_url}': {e!s}"
                 ) from e
 
         response = ollama_list()

@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 
-from vidsift.config.models import AIConfig, AppConfig
+from vidsift.config.models import AIConfig
 from vidsift.models.ai_models import AIRequest, AIResponse, ProviderName
 
 
@@ -21,7 +21,6 @@ class AIProvider(ABC):
         - AIRequestError if the base url is unhealthy
         - AIModelError for model-related errors
         """
-        pass
 
 
     @abstractmethod
@@ -33,7 +32,6 @@ class AIProvider(ABC):
         - AIModelError if an error with the model occured
         - AIRequestError if an error occured while making a request to the AI
         """
-        pass
 
     @abstractmethod
     def get_provider_name(self) -> ProviderName:

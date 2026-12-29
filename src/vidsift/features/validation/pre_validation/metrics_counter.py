@@ -11,7 +11,9 @@ import re
 import emoji
 
 from vidsift.features.validation.known_clickbait_phrases import (
-    CLICKBAIT_TITLE_PHRASES, CLICKBAIT_TRANSCRIPT_PHRASES)
+    CLICKBAIT_TITLE_PHRASES,
+    CLICKBAIT_TRANSCRIPT_PHRASES,
+)
 from vidsift.models.validation.pre_validation_result import PreValidationResult
 from vidsift.models.video import Video
 from vidsift.shared.logging.log_event_fields import LogEvent

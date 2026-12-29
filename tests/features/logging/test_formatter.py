@@ -59,7 +59,7 @@ def test_exception_output_format(log, json_formatter):
 def test_exception_formatting(log, json_formatter):
     try:
         7/0
-    except ZeroDivisionError as e:
+    except ZeroDivisionError:
         exc_info = sys.exc_info()
 
     formatter: JSONFormatter = json_formatter

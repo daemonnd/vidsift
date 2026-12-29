@@ -2,22 +2,21 @@ from pathlib import Path
 
 import pytest
 
-from tests.fakes.fake_pipeline import (FailingSummarizer,
-                                       FailingTranscriptService,
-                                       FakeDataCollector, FakeDownloader,
-                                       FakeSummarizer, FakeTranscriptService,
-                                       FakeValidator, FakeVideoFilter)
+from tests.fakes.fake_pipeline import (
+    FailingTranscriptService,
+    FakeDataCollector,
+    FakeDownloader,
+    FakeSummarizer,
+    FakeTranscriptService,
+    FakeValidator,
+    FakeVideoFilter,
+)
 from vidsift.config.loader import load_config
 from vidsift.config.models import AppConfig
-from vidsift.features.video_processing.repository import \
-    VideoProcessingRepository
-from vidsift.ingestion.errors import VideoDataCollectionError
+from vidsift.features.video_processing.repository import VideoProcessingRepository
 from vidsift.models.video import Video
-from vidsift.models.video_record import (VideoProcessingRecord,
-                                         VideoProcessingStatus)
+from vidsift.models.video_record import VideoProcessingStatus
 from vidsift.pipeline.vidsift_pipeline import VidsiftOrchestrator
-from vidsift.services.video_data_collection_service import VideoDataCollection
-from vidsift.shared.video_discovery_source import DiscoverySource
 
 
 @pytest.fixture()

@@ -1,5 +1,6 @@
 from pathlib import Path
-from platformdirs import user_config_dir, user_bin_dir, user_data_dir, user_log_dir
+
+from platformdirs import user_bin_dir, user_config_dir, user_data_dir, user_log_dir
 
 # log paths
 VIDSIFT_LOG_DIR: Path = Path(user_log_dir("vidsift"))

@@ -1,17 +1,20 @@
 import logging
+from collections.abc import Generator
 from datetime import datetime, timedelta
-from typing import Generator
 
 import certifi
 import feedparser
 import httpx
 from feedparser import FeedParserDict
-from httpx import (ConnectError, DecodingError, HTTPStatusError, ReadError,
-                   RequestError)
+from httpx import ConnectError, DecodingError, HTTPStatusError, ReadError, RequestError
 
 from vidsift.config.models import AppConfig
-from vidsift.ingestion.errors import (ConnectionError, InvalidHTTPStatusError,
-                                      NonWellFormattedFeedError, ReadingError)
+from vidsift.ingestion.errors import (
+    ConnectionError,
+    InvalidHTTPStatusError,
+    NonWellFormattedFeedError,
+    ReadingError,
+)
 from vidsift.models.video import InvalidVideoError, Video
 from vidsift.shared.video_id_extractor import VideoIDExtractor
 
@@ -79,7 +82,7 @@ class RSSUrlCollector:
                     raise NonWellFormattedFeedError(f"Bozo of {YOUTUBE_BASE_RSS_URL}{channel_id} is 1: {feed.get("bozo_exception")}")
 
 
-    def parse_one_channel(self,  feed: FeedParserDict, channel_id: str) -> Generator[Video, None, None]:
+    def parse_one_channel(self,  feed: FeedParserDict, channel_id: str) -> Generator[Video]:
         """
         Method to get a list of Video objects of one channel
         Raises:

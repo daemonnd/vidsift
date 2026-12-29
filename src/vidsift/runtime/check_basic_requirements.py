@@ -3,13 +3,12 @@ import os
 from argparse import Namespace
 from pathlib import Path
 
-
 from vidsift.runtime.errors import BasicInitError
 from vidsift.shared.paths import (
-    VIDSIFT_DATA_DIR,
-    VIDSIFT_LOG_DIR,
     VIDSIFT_CONFIG_FILE_PATH,
     VIDSIFT_CONFIG_PROMPTS_DIR,
+    VIDSIFT_DATA_DIR,
+    VIDSIFT_LOG_DIR,
 )
 
 logger = logging.getLogger(__name__)

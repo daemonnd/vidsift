@@ -5,10 +5,12 @@ It is using in the validation results of the metadata and transcript.
 
 from typing import Literal
 
-from vidsift.models.validation.metadata_validation_result import \
-    MetadataValidationResult
-from vidsift.models.validation.transcript_validation_result import \
-    TranscriptValidationResult
+from vidsift.models.validation.metadata_validation_result import (
+    MetadataValidationResult,
+)
+from vidsift.models.validation.transcript_validation_result import (
+    TranscriptValidationResult,
+)
 from vidsift.models.validation.validation_result import ValidationResult
 
 # defining the decision engine constants
@@ -70,23 +72,11 @@ class DecisionEngine:
         quality_score = scores["quality_score"]
 
         # high topic match and high quality -> download
-        if topic_match_score >= HIGH_TOPIC_MATCH_THRESHOLD and quality_score >= HIGH_QUALITY_THRESHOLD:
-            return self._return_data(quality_score=quality_score, topic_match_score=topic_match_score, decision="downloaded")
-
-        # high quality and medium topic match -> download
-        elif quality_score >= HIGH_QUALITY_THRESHOLD and topic_match_score >= MEDIUM_TOPIC_MATCH_THRESHOLD:
+        if topic_match_score >= HIGH_TOPIC_MATCH_THRESHOLD and quality_score >= HIGH_QUALITY_THRESHOLD or quality_score >= HIGH_QUALITY_THRESHOLD and topic_match_score >= MEDIUM_TOPIC_MATCH_THRESHOLD:
             return self._return_data(quality_score=quality_score, topic_match_score=topic_match_score, decision="downloaded")
 
         # medium quality and medium topic match -> summarize
-        elif quality_score >= MEDIUM_QUALITY_THRESHOLD and topic_match_score >= MEDIUM_TOPIC_MATCH_THRESHOLD:
-            return self._return_data(quality_score=quality_score, topic_match_score=topic_match_score, decision="summarized")
-
-        # low quality and high topic match -> summarize
-        elif topic_match_score >= HIGH_TOPIC_MATCH_THRESHOLD and quality_score >= MEDIUM_QUALITY_THRESHOLD:
-            return self._return_data(quality_score=quality_score, topic_match_score=topic_match_score, decision="summarized")
-
-        # high quality and low topic match -> summarize
-        elif quality_score >= HIGH_QUALITY_THRESHOLD and topic_match_score < MEDIUM_TOPIC_MATCH_THRESHOLD:
+        elif quality_score >= MEDIUM_QUALITY_THRESHOLD and topic_match_score >= MEDIUM_TOPIC_MATCH_THRESHOLD or topic_match_score >= HIGH_TOPIC_MATCH_THRESHOLD and quality_score >= MEDIUM_QUALITY_THRESHOLD or quality_score >= HIGH_QUALITY_THRESHOLD and topic_match_score < MEDIUM_TOPIC_MATCH_THRESHOLD:
             return self._return_data(quality_score=quality_score, topic_match_score=topic_match_score, decision="summarized")
 
         # low topic match -> discard

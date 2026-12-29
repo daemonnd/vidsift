@@ -2,15 +2,18 @@ from pathlib import Path
 
 import pytest
 
-from tests.fakes.fake_pipeline import (FailingSummarizer,
-                                       FailingTranscriptService,
-                                       FakeDataCollector, FakeDownloader,
-                                       FakeSummarizer, FakeTranscriptService,
-                                       FakeValidator, FakeVideoFilter)
+from tests.fakes.fake_pipeline import (
+    FailingTranscriptService,
+    FakeDataCollector,
+    FakeDownloader,
+    FakeSummarizer,
+    FakeTranscriptService,
+    FakeValidator,
+    FakeVideoFilter,
+)
 from vidsift.config.loader import load_config
 from vidsift.config.models import AppConfig
-from vidsift.features.video_processing.repository import \
-    VideoProcessingRepository
+from vidsift.features.video_processing.repository import VideoProcessingRepository
 from vidsift.models.video import Video
 from vidsift.models.video_record import VideoProcessingStatus
 from vidsift.pipeline.vidsift_pipeline import VidsiftOrchestrator

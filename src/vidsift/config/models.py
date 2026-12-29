@@ -1,8 +1,7 @@
 from pathlib import Path
 from typing import Literal
 
-from pydantic import (BaseModel, ConfigDict, Field, field_validator,
-                      model_validator)
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from vidsift.shared.paths import VIDSIFT_CONFIG_CHANNEL_INSTR_DIR
 
@@ -139,7 +138,7 @@ class ChannelConfig(BaseModel):
         return v
 
     @model_validator(mode="after")
-    def validate_instruction(self) -> "ChannelConfig":
+    def validate_instruction(self) -> ChannelConfig:
         if self.action != "validate":
             return self
 

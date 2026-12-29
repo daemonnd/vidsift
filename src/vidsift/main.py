@@ -79,7 +79,7 @@ class VidsiftCLI:
             basic_init.check_files(args=self.args)
         except BasicInitError as e:
             self.logger.exception(
-                f"BasicInitError: {str(e)}. Run 'vidsift init' first to setup basic config and other files"
+                f"BasicInitError: {e!s}. Run 'vidsift init' first to setup basic config and other files"
             )
             self._exit(1)
 
@@ -92,19 +92,19 @@ class VidsiftCLI:
             else:
                 return load_config()
         except InvalidConfigError as e:
-            self.logger.exception(f"InvalidConfigError: {str(e)}")
+            self.logger.exception(f"InvalidConfigError: {e!s}")
             self._exit(1)
         except ConfigFileNotFoundError as e:
-            self.logger.exception(f"ConfigFileNotFoundError: {str(e)}")
+            self.logger.exception(f"ConfigFileNotFoundError: {e!s}")
             self._exit(1)
         except ConfigFilePermissionError as e:
-            self.logger.exception(f"ConfigFilePermissionError: {str(e)}")
+            self.logger.exception(f"ConfigFilePermissionError: {e!s}")
             self._exit(1)
         except ConfigValidationError as e:
-            self.logger.exception(f"ConfigValidationError: {str(e)}")
+            self.logger.exception(f"ConfigValidationError: {e!s}")
             self._exit(1)
         except ConfigError as e:
-            self.logger.exception(f"ConfigError: {str(e)}")
+            self.logger.exception(f"ConfigError: {e!s}")
             self._exit(1)
 
     def _apply_cli_overrides(self, config: AppConfig) -> AppConfig:
@@ -259,7 +259,7 @@ class VidsiftCLI:
             AppConfig.model_validate(self.config)
         except ValidationError as e:
             self.logger.exception(
-                f"ConfigValidationError: Failed to load the config overrides into vidsift: {str(e)}",
+                f"ConfigValidationError: Failed to load the config overrides into vidsift: {e!s}",
             )
             self._exit(1)
 
@@ -286,7 +286,7 @@ class VidsiftCLI:
                 self.args.func(self.args, self.config, self.run_context.run_id)
             except InvalidVideoError as e:
                 self.logger.critical(
-                    f"InvalidVideoError: Failed to create a video object to process videos: {str(e)}, exiting",
+                    f"InvalidVideoError: Failed to create a video object to process videos: {e!s}, exiting",
                     exc_info=True,
                     extra={"event": LogEvent.INVALID_VIDEO},
                 )

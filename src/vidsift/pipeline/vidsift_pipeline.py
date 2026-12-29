@@ -12,25 +12,25 @@ What it does:
 """
 
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Generator
 from pathlib import Path
 from sys import exit
-from typing import Generator, Literal
+from typing import Literal
 
 from vidsift.config.models import AppConfig, ChannelConfig
 from vidsift.features.download.downloader import VideoDownloader
 from vidsift.features.transcript.errors import TranscriptError
 from vidsift.features.validation.errors import VideoValidationError
-from vidsift.features.video_processing.repository import \
-    VideoProcessingRepository
-from vidsift.ingestion.errors import (IngestionEnrichmentError,
-                                      VideoDataCollectionError,
-                                      VideoFilteringError)
+from vidsift.features.video_processing.repository import VideoProcessingRepository
+from vidsift.ingestion.errors import (
+    IngestionEnrichmentError,
+    VideoDataCollectionError,
+    VideoFilteringError,
+)
 from vidsift.ingestion.video_filter import VideoFilter
 from vidsift.models.validation.validation_result import ValidationResult
 from vidsift.models.video import InvalidVideoError, Video
-from vidsift.models.video_record import (VideoProcessingRecord,
-                                         VideoProcessingStatus)
+from vidsift.models.video_record import VideoProcessingRecord, VideoProcessingStatus
 from vidsift.services.summarization_service import SummarizationService
 from vidsift.services.transcript_service import TranscriptService
 from vidsift.services.validation_service import VideoValidator
@@ -116,12 +116,10 @@ class VidsiftOrchestrator:
             # new videos
             if not skip_new_vids:
                 try:
-                    video_generator: Generator[
-                        tuple[Video, DiscoverySource], None, None
-                    ] = self.video_data_collector.get_videos_to_process()
+                    video_generator: Generator[tuple[Video, DiscoverySource]] = self.video_data_collector.get_videos_to_process()
                 except VideoDataCollectionError as e:
                     logger.exception(
-                        f"VideoDataCollectionError: Failed to collect the necessary data about the videos to process: {str(e)}",
+                        f"VideoDataCollectionError: Failed to collect the necessary data about the videos to process: {e!s}",
                         extra={
                             "event": LogEvent.RSS_FETCH_FAILED,
                         },
@@ -191,7 +189,7 @@ class VidsiftOrchestrator:
             enrichment_data: dict = self.video_data_collector.get_additional_video_data(vid=vid)
         except IngestionEnrichmentError as e:
             logger.exception(
-                f"Failed to fetch additional video data for video '{vid.video_id}': {str(e)}",
+                f"Failed to fetch additional video data for video '{vid.video_id}': {e!s}",
                 extra={"event": LogEvent.VIDEO_METADATA_ENRICHMENT_FAILED,
                         "video_id": vid.video_id,
                         "channel_id": vid.channel_id
@@ -368,7 +366,7 @@ class VidsiftOrchestrator:
         ) as e:
             # on other error
             logger.exception(
-                f"VideoFilteringError: Failed to filter video '{vid.video_id}': {str(e)}",
+                f"VideoFilteringError: Failed to filter video '{vid.video_id}': {e!s}",
                 extra={
                     "event": LogEvent.VIDEO_FILTERING_FAILED,
                     "video_id": vid.video_id,
@@ -433,7 +431,7 @@ class VidsiftOrchestrator:
             raise
         except Exception as e:
             logger.exception(
-                f"{type(e).__name__}: Failed to {step_type} video with id {vid.video_id}: {str(e)}",
+                f"{type(e).__name__}: Failed to {step_type} video with id {vid.video_id}: {e!s}",
                 extra={
                     "event": failure_event,
                     "video_id": vid.video_id,
@@ -537,7 +535,7 @@ class VidsiftOrchestrator:
             )
         except TranscriptError as e:
             error_msg: str = (
-                f"TranscriptError: Each transcript fetching provider failed: {str(e)}"
+                f"TranscriptError: Each transcript fetching provider failed: {e!s}"
             )
             logger.exception(
                 error_msg,
@@ -563,7 +561,7 @@ class VidsiftOrchestrator:
             "Check for videos where the download got interrupted...",
             extra={"event": LogEvent.DOWNLOAD_RESUME_STARTED},
         )
-        downloading_vids_generator: Generator[VideoProcessingRecord, None, None] = (
+        downloading_vids_generator: Generator[VideoProcessingRecord] = (
             self.video_db.get_by_status("downloading")
         )
         for video in downloading_vids_generator:
@@ -603,7 +601,7 @@ class VidsiftOrchestrator:
             "Check for videos that got interrupted while enriching their metadata...",
             extra={"event": LogEvent.VIDEO_METADATA_ENRICHMENT_RESUME_STARTED},
         )
-        filtering_videos: Generator[VideoProcessingRecord, None, None] = (
+        filtering_videos: Generator[VideoProcessingRecord] = (
             self.video_db.get_by_status("data_enriching")
         )
         channel_lookup = get_channel_lookup(self.config.channels)
@@ -632,7 +630,7 @@ class VidsiftOrchestrator:
             "Check for videos where the validation got interrupted...",
             extra={"event": LogEvent.VALIDATION_RESUME_STARTED},
         )
-        validating_vids_generator: Generator[VideoProcessingRecord, None, None] = (
+        validating_vids_generator: Generator[VideoProcessingRecord] = (
             self.video_db.get_by_status("validating")
         )
         for video in validating_vids_generator:
@@ -659,7 +657,7 @@ class VidsiftOrchestrator:
             "Check for videos where the summarization got interrupted...",
             extra={"event": LogEvent.SUMMARIZATION_RESUME_STARTED},
         )
-        summarizing_vids_generator: Generator[VideoProcessingRecord, None, None] = (
+        summarizing_vids_generator: Generator[VideoProcessingRecord] = (
             self.video_db.get_by_status("summarizing")
         )
         for video in summarizing_vids_generator:

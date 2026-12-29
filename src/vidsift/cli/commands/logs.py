@@ -87,4 +87,4 @@ def handle_logs(args, config, run_id):
 
         viewer.show()
     except LogDisplayError as e:
-        logger.exception(f"Failed to display logs properly: {str(e)}")
+        logger.exception(f"Failed to display logs properly: {e!s}")

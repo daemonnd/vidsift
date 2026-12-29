@@ -6,12 +6,15 @@ import logging
 from vidsift.config.models import AIConfig
 from vidsift.models.ai_models import AIRequest, AIResponse, ProviderName
 from vidsift.shared.AI.errors import AIError, EmptyAIResponseError
+
 #from vidsift.shared.AI.providers.anthropic import AnthropicProvider
 from vidsift.shared.AI.providers.base import AIProvider
+
 #from vidsift.shared.AI.providers.cohere import CohereProvider
 #from vidsift.shared.AI.providers.custom import CustomProvider
 #from vidsift.shared.AI.providers.google import GoogleProvider
 from vidsift.shared.AI.providers.lmstudio import LMStudioProvider
+
 #from vidsift.shared.AI.providers.microsoft import MicrosoftProvider
 #from vidsift.shared.AI.providers.mistral import MistralProvider
 from vidsift.shared.AI.providers.ollama import OllamaProvider
@@ -33,7 +36,7 @@ class AIExecutor:
                     self.ai: AIProvider = LMStudioProvider(config=config)
         except AIError as e:
             logger.exception(
-                f"Failed to connect {self.config.provider}: {str(e)}"
+                f"Failed to connect {self.config.provider}: {e!s}"
             )
             raise
 
@@ -79,7 +82,7 @@ class AIExecutor:
                     "prompt": request.prompt
                 }
             )
-            raise AIError(f"{type(e).__name__}: {str(e)}")
+            raise AIError(f"{type(e).__name__}: {e!s}")
         else:
             logger.debug(
                 "AI response generation succeeded (no errors), but it can still be empty",
