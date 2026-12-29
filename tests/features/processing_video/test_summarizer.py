@@ -12,6 +12,7 @@ from vidsift.config.loader import load_config
 from vidsift.config.models import AppConfig
 from vidsift.features.video_processing.repository import \
     VideoProcessingRepository
+from vidsift.features.summary.errors import SummaryError
 from vidsift.models.video import Video
 from vidsift.models.video_record import (VideoProcessingRecord,
                                          VideoProcessingStatus)
@@ -108,4 +109,28 @@ def test_no_important_info_summary(
         vid=vid
     )
     summarizer.final_summarizer.summarize_calls == 0
+
+
+def test_store_summary_does_not_overwrite_existing_file(
+    tmp_path,
+    fake_config: AppConfig,
+    vid: Video,
+):
+    config = fake_config.model_copy(
+        update={
+            "summarization": fake_config.summarization.model_copy(
+                update={"output_dir": str(tmp_path)}
+            )
+        }
+    )
+    summarizer = SummarizationService(config=config)
+
+    summary_path = summarizer.store_summary("original summary", vid)
+
+    with pytest.raises(SummaryError):
+        summarizer.store_summary("replacement summary", vid)
+
+    assert summary_path.read_text() == (
+        f"{summarizer._get_video_metadata_sting(vid)}\n\n---\noriginal summary"
+    )
 

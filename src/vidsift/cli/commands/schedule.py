@@ -1,4 +1,5 @@
 import logging
+from argparse import ArgumentTypeError
 
 import argcomplete
 
@@ -6,6 +7,13 @@ from vidsift.pipeline.vidsift_pipeline import VidsiftOrchestrator
 from vidsift.runtime.scheduler import BackgroundServiceManager
 
 logger = logging.getLogger(__name__)
+
+
+def _positive_int(value: str) -> int:
+    interval = int(value)
+    if interval <= 0:
+        raise ArgumentTypeError("sleep interval must be a positive number of seconds")
+    return interval
 
 
 def register_schedule(subparsers):
@@ -16,7 +24,7 @@ def register_schedule(subparsers):
     schedule_parser.add_argument(
         "--sleep-interval",
         help="How many seconds vidsift should sleep between each run, default: 1800 (30min)",
-        type=int,
+        type=_positive_int,
     )
 
     # args for skipping interrupted or new videos
@@ -56,9 +64,10 @@ def handle_background_service(args, config, run_id):
             config=config,
             run_id=run_id,
         )
-        if args.sleep_interval:
+        if args.sleep_interval is not None:
             background_service_manager.run(sleep_interval=args.sleep_interval)
-        background_service_manager.run()
+        else:
+            background_service_manager.run()
     except Exception as e:
         logger.exception(f"{type(e).__name__}: {str(e)}")
         raise
