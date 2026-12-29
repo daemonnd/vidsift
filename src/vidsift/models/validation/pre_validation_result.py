@@ -8,4 +8,3 @@ class PreValidationResult:
     title_punctuation_ratio: float
     title_clickbait_ratio: float
     transcript_clickbait_ratio: float
-

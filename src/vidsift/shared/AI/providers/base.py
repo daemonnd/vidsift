@@ -9,6 +9,7 @@ class AIProvider(ABC):
     Provider Base class for AI.
     All AI providers should inherit from this class and implement the generate method.
     """
+
     def __init__(self, config: AIConfig) -> None:
         self.config: AIConfig = config
 
@@ -21,7 +22,6 @@ class AIProvider(ABC):
         - AIRequestError if the base url is unhealthy
         - AIModelError for model-related errors
         """
-
 
     @abstractmethod
     def generate(self, request: AIRequest) -> AIResponse:

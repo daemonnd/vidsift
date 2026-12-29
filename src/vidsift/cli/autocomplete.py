@@ -10,12 +10,11 @@ def complete_channel_ids(prefix, parsed_args, **kwargs) -> list[str]:
         else:
             config = load_config()
         return [
-            channel.id
-            for channel in config.channels
-            if channel.id.startswith(prefix)
+            channel.id for channel in config.channels if channel.id.startswith(prefix)
         ]
-    except (ConfigError, OSError):
+    except ConfigError, OSError:
         return []
+
 
 def complete_video_ids(prefix, parsed_args, **kwargs) -> list[str]:
     try:
@@ -25,5 +24,5 @@ def complete_video_ids(prefix, parsed_args, **kwargs) -> list[str]:
             config = load_config()
         video_db = VideoProcessingRepository(config)
         return list(video_db.get_video_ids_by_prefix(prefix))
-    except (ConfigError, OSError):
+    except ConfigError, OSError:
         return []

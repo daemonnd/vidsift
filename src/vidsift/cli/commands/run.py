@@ -20,9 +20,9 @@ def register_run(subparsers):
         help="Only process interrupted videos, skip the new ones.",
         action="store_true",
     )
-    run_parser.add_argument( 
+    run_parser.add_argument(
         "--fake-download",
-        nargs='?',
+        nargs="?",
         const=True,  # value when flag is used WITHOUT an argument
         default=None,  # value when flag is NOT used at all
         help="""Simulate the download of videos without actually downloading them.

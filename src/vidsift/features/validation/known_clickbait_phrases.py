@@ -1,4 +1,3 @@
-
 CLICKBAIT_TITLE_PHRASES = [
     "you won't believe",
     "this changes everything",

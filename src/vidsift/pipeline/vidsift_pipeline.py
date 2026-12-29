@@ -103,7 +103,7 @@ class VidsiftOrchestrator:
             )
             return
         try:
-            self.video_db.open() # open it because it gets closed on scheduled runs and vidsift is supposed to mostly run scheduled runs
+            self.video_db.open()  # open it because it gets closed on scheduled runs and vidsift is supposed to mostly run scheduled runs
             logger.info(
                 "The vidsift orchestrator started.",
                 extra={"event": LogEvent.ORCHESTRATOR_STARTED},
@@ -116,7 +116,9 @@ class VidsiftOrchestrator:
             # new videos
             if not skip_new_vids:
                 try:
-                    video_generator: Generator[tuple[Video, DiscoverySource]] = self.video_data_collector.get_videos_to_process()
+                    video_generator: Generator[tuple[Video, DiscoverySource]] = (
+                        self.video_data_collector.get_videos_to_process()
+                    )
                 except VideoDataCollectionError as e:
                     logger.exception(
                         f"VideoDataCollectionError: Failed to collect the necessary data about the videos to process: {e!s}",
@@ -145,10 +147,14 @@ class VidsiftOrchestrator:
                     # does not do the filtering for fallback (assumed that it is only videos)
                     self.video_db.create(
                         vid=vid
-                    )  # put the data about the video into the db, with status DATA_ENRICHING, 
+                    )  # put the data about the video into the db, with status DATA_ENRICHING,
                     # because filtering requires data enrichment, so the status is set to DATA_ENRICHING
                     if discovery_type == DiscoverySource.RSS:
-                        processing: bool = self._enrich_and_filter_video(vid=vid, discovery_type=discovery_type, channel_lookup=channel_lookup)
+                        processing: bool = self._enrich_and_filter_video(
+                            vid=vid,
+                            discovery_type=discovery_type,
+                            channel_lookup=channel_lookup,
+                        )
                         if not processing:
                             continue
                     logger.debug(
@@ -175,10 +181,10 @@ class VidsiftOrchestrator:
         self,
         vid: Video,
         discovery_type: DiscoverySource,
-        channel_lookup: dict[str, ChannelConfig]
+        channel_lookup: dict[str, ChannelConfig],
     ) -> bool:
         """
-        Method that enriches the video data and runs the filtering on it 
+        Method that enriches the video data and runs the filtering on it
         because filtering requires data enrichment, the filtering is done after the enrichment.
         Returns:
             - True if it passed all of the filters
@@ -186,19 +192,30 @@ class VidsiftOrchestrator:
         """
         # extract additional video data
         try:
-            enrichment_data: dict = self.video_data_collector.get_additional_video_data(vid=vid)
+            enrichment_data: dict = self.video_data_collector.get_additional_video_data(
+                vid=vid
+            )
         except IngestionEnrichmentError as e:
             logger.exception(
                 f"Failed to fetch additional video data for video '{vid.video_id}': {e!s}",
-                extra={"event": LogEvent.VIDEO_METADATA_ENRICHMENT_FAILED,
-                        "video_id": vid.video_id,
-                        "channel_id": vid.channel_id
+                extra={
+                    "event": LogEvent.VIDEO_METADATA_ENRICHMENT_FAILED,
+                    "video_id": vid.video_id,
+                    "channel_id": vid.channel_id,
                 },
             )
-            processing: bool = self.should_process(vid, discovery_type, channel_lookup, error_message=str(e))
+            processing: bool = self.should_process(
+                vid, discovery_type, channel_lookup, error_message=str(e)
+            )
         else:
-            self.video_db.del_row(video_id=vid.video_id)  # delete the row, because it will be re-created with the enriched data
-            self.video_db.create(vid=Video.apply_duration_enrichment(video=vid, duration=enrichment_data.get("duration")))  # re-create the row with the enriched data
+            self.video_db.del_row(
+                video_id=vid.video_id
+            )  # delete the row, because it will be re-created with the enriched data
+            self.video_db.create(
+                vid=Video.apply_duration_enrichment(
+                    video=vid, duration=enrichment_data.get("duration")
+                )
+            )  # re-create the row with the enriched data
             processing: bool = self.should_process(
                 vid=vid,
                 discovery_type=discovery_type,
@@ -218,13 +235,13 @@ class VidsiftOrchestrator:
                             "event": LogEvent.FAKE_VIDEO_DOWNLOAD_STARTED,
                             "video_id": vid.video_id,
                             "channel_id": vid.channel_id,
-                            "output_path": self.config.downloads.output_path
+                            "output_path": self.config.downloads.output_path,
                         },
                     )
                     self.execute_processing_step(
                         vid=vid,
                         step_type="fake_download",
-                        success_decision="downloaded", # not fake_downloaded cause it is not a real action
+                        success_decision="downloaded",  # not fake_downloaded cause it is not a real action
                         starting_status=VideoProcessingStatus.DOWNLOADING,
                         action=lambda: self.downloader.download(
                             video_url=vid.url,
@@ -287,14 +304,14 @@ class VidsiftOrchestrator:
         vid: Video,
         reason: Literal["livestream", "members-only"],
         channel_lookup: dict[str, ChannelConfig],
-        exception: bool
+        exception: bool,
     ):
         match reason:
             case "livestream":
                 logger.info(
                     f"Skipped video with video id '{vid.video_id}' with title '{vid.title}' because it is a livestream."
-                    if not exception else
-                    f"Skipped video with video id '{vid.video_id}' with title '{vid.title}' because it is probably a livestream.",
+                    if not exception
+                    else f"Skipped video with video id '{vid.video_id}' with title '{vid.title}' because it is probably a livestream.",
                     extra={
                         "event": LogEvent.VIDEO_FILTERING_COMPLETED,
                         "passed": False,
@@ -307,8 +324,8 @@ class VidsiftOrchestrator:
             case "members-only":
                 logger.info(
                     f"Skipped video with video id '{vid.video_id}' with title '{vid.title}' because it is members-only content"
-                    if not exception else
-                    f"Skipped video with video id '{vid.video_id}' with title '{vid.title}' because it is probably members-only content",
+                    if not exception
+                    else f"Skipped video with video id '{vid.video_id}' with title '{vid.title}' because it is probably members-only content",
                     extra={
                         "event": LogEvent.VIDEO_FILTERING_COMPLETED,
                         "passed": False,
@@ -316,7 +333,7 @@ class VidsiftOrchestrator:
                         "reason": "members-only",
                         "video_id": vid.video_id,
                         "channel_id": vid.channel_id,
-                    }
+                    },
                 )
 
         self.video_db.set_status(
@@ -328,11 +345,11 @@ class VidsiftOrchestrator:
                 decision="discarded",
                 quality_score=0.0,
                 topic_match_score=0.0,
-                reason="Filterd out because it is a livestream." if reason == "livestream" else "Filtered out because it is members-only content",
+                reason="Filterd out because it is a livestream."
+                if reason == "livestream"
+                else "Filtered out because it is members-only content",
             )
-            self.video_db.update_after_done(
-                video_id=vid.video_id, decision="discarded"
-            )
+            self.video_db.update_after_done(video_id=vid.video_id, decision="discarded")
 
     def should_process(
         self,
@@ -340,7 +357,7 @@ class VidsiftOrchestrator:
         discovery_type: DiscoverySource,
         channel_lookup: dict[str, ChannelConfig],
         data: dict | None = None,
-        error_message: str | None = None
+        error_message: str | None = None,
     ) -> bool:
         """
         Method to manage video filtering
@@ -349,7 +366,7 @@ class VidsiftOrchestrator:
             - `False` if it failed on one filter
         """
         # not set the status to filtering, because it is requires data enrichment, and not all data from data enrichment is stored
- 
+
         try:
             logger.debug(
                 f"Checking wether video with video id '{vid.video_id}' should be processed",
@@ -360,10 +377,10 @@ class VidsiftOrchestrator:
                     "channel_id": vid.channel_id,
                 },
             )
-            passes, reason = self.video_filter.run_filters(vid=vid, data=data, error_message=error_message)
-        except (
-            VideoFilteringError
-        ) as e:
+            passes, reason = self.video_filter.run_filters(
+                vid=vid, data=data, error_message=error_message
+            )
+        except VideoFilteringError as e:
             # on other error
             logger.exception(
                 f"VideoFilteringError: Failed to filter video '{vid.video_id}': {e!s}",
@@ -376,18 +393,23 @@ class VidsiftOrchestrator:
             # set the status first to data enriching so that it can be done again properly
             self.video_db.set_status(
                 video_id=vid.video_id,
-                status=VideoProcessingStatus.DATA_ENRICHING # filtering requires data enrichment, so the status is set to data enriching, so that it can be re-processed
+                status=VideoProcessingStatus.DATA_ENRICHING,  # filtering requires data enrichment, so the status is set to data enriching, so that it can be re-processed
             )
             self.video_db.mark_failed(
                 error_msg=repr(e),
-                video_id=vid.video_id, # target_status is not for updating it now, but once it failed fully
+                video_id=vid.video_id,  # target_status is not for updating it now, but once it failed fully
             )
             return False
         except BaseException:
             raise
         else:
             if passes is False:
-                self._filter_video_out(vid=vid, reason=reason, channel_lookup=channel_lookup, exception=False)
+                self._filter_video_out(
+                    vid=vid,
+                    reason=reason,
+                    channel_lookup=channel_lookup,
+                    exception=False,
+                )
                 return False
             return True
 
@@ -615,7 +637,11 @@ class VidsiftOrchestrator:
                     "channel_id": vid.channel_id,
                 },
             )
-            if self._enrich_and_filter_video(vid=vid, discovery_type=DiscoverySource.RSS, channel_lookup=channel_lookup):
+            if self._enrich_and_filter_video(
+                vid=vid,
+                discovery_type=DiscoverySource.RSS,
+                channel_lookup=channel_lookup,
+            ):
                 self.process_video(vid=vid, channel_lookup=channel_lookup)
         logger.debug(
             "Check for videos where enriching their metadata got interrupted... Done",

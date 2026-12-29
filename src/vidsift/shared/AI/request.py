@@ -7,4 +7,3 @@ class Request(BaseModel):
     system_prompt: str = "You are a helpful assistant."
     max_tokens: int = 2000
     stream: bool = False
-

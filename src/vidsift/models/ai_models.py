@@ -3,16 +3,16 @@ from enum import Enum
 
 
 class ProviderName(str, Enum):
-    #ANTHROPIC = "anthropic"
-    #COHERE = "cohere"
-    #CUSTOM = "custom"
-    #GOOGLE = "google"
+    # ANTHROPIC = "anthropic"
+    # COHERE = "cohere"
+    # CUSTOM = "custom"
+    # GOOGLE = "google"
     LMSTUDIO = "lmstudio"
-    #MICROSOFT = "microsoft"
-    #MISTRAL = "mistral"
+    # MICROSOFT = "microsoft"
+    # MISTRAL = "mistral"
     OLLAMA = "ollama"
-    #OPENAI = "openai"
-    #XAI = "xai"
+    # OPENAI = "openai"
+    # XAI = "xai"
 
 
 @dataclass

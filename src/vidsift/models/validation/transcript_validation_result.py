@@ -14,7 +14,7 @@ class TranscriptValidationResult(BaseModel):
             "fear_mongering",
             "manipulative_persuasion",
             "off_topic",
-            "repetitive_content"
+            "repetitive_content",
         ]
     ]
     summary_reason: str

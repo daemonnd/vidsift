@@ -9,15 +9,17 @@ class RunContext:
 
 
 _current_run_context: ContextVar[RunContext | None] = ContextVar(
-    "_current_run_context",
-    default=None
+    "_current_run_context", default=None
 )
+
 
 def set_run_context(ctx: RunContext) -> Token:
     return _current_run_context.set(ctx)
 
+
 def get_run_context() -> RunContext | None:
     return _current_run_context.get()
+
 
 def reset_run_context(token: Token):
     _current_run_context.reset(token)

@@ -6,6 +6,7 @@ from vidsift.shared.paths import VIDSIFT_CONFIG_FILE_PATH
 
 logger = logging.getLogger(__name__)
 
+
 def register_config(subparsers):
     config_parser = subparsers.add_parser(
         "config", help="Edit or show the vidsift config"

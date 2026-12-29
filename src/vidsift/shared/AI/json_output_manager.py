@@ -32,8 +32,12 @@ class AIJsonOutputManager:
         """
         Method to run the AI pipeline to get a valid JSON output from the AI, with retries if the output is not valid.
         """
-        validation_prompt: PromptManager = PromptManager(self.system_prompt_filename, config=self.config)
-        retry_system_prompt: PromptManager = PromptManager(self.retry_system_filename, config=self.config)
+        validation_prompt: PromptManager = PromptManager(
+            self.system_prompt_filename, config=self.config
+        )
+        retry_system_prompt: PromptManager = PromptManager(
+            self.retry_system_filename, config=self.config
+        )
         ai_executor: AIExecutor = AIExecutor(config=self.config.ai)
         use_full_validate: bool = True
 
@@ -47,7 +51,7 @@ class AIJsonOutputManager:
 
         for i in range(self.config.ai.max_allowed_json_output_runs):
             logger.debug(
-                f"Starting attempt {i+1} of {self.config.ai.max_allowed_json_output_runs}",
+                f"Starting attempt {i + 1} of {self.config.ai.max_allowed_json_output_runs}",
                 extra={
                     "event": LogEvent.AI_JSON_OUTPUT_STARTED,
                     "attempt": i + 1,
@@ -83,11 +87,10 @@ class AIJsonOutputManager:
                     model=requirements.ai_request.model,
                     max_tokens=requirements.ai_request.max_tokens,
                     context_length=requirements.ai_request.context_length,
-                    thinking=requirements.ai_request.thinking
+                    thinking=requirements.ai_request.thinking,
                 )
                 response: str = str(ai_executor.generate(request=ai_request).content)
                 validated_response = self.validate_ai_response(ai_response=response)
-
 
             except EmptyAIResponseError as e:
                 error_msg: str = str(e)
@@ -140,7 +143,9 @@ class AIJsonOutputManager:
             },
         )
 
-        raise AIError("After 3 attempts, the AI output does not match the required JSON")
+        raise AIError(
+            "After 3 attempts, the AI output does not match the required JSON"
+        )
 
     def validate_ai_response(self, ai_response: str):
         """
@@ -184,7 +189,9 @@ class AIJsonOutputManager:
                 },
             )
 
-            raise InvalidAIResponseFormatError(f"AI output invalid, invalid JSON syntax: {e!s}")
+            raise InvalidAIResponseFormatError(
+                f"AI output invalid, invalid JSON syntax: {e!s}"
+            )
 
         except ValidationError as e:
             logger.warning(

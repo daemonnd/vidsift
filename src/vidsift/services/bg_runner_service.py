@@ -14,7 +14,9 @@ class BgRunnserService(VidsiftService):
         super().__init__()
         self.os = platform.system()
         if self.os not in ["Linux", "Darwin", "Windows"]:
-            raise OSNotSupportedError(f"The OS {self.os} is not supported for background services")
+            raise OSNotSupportedError(
+                f"The OS {self.os} is not supported for background services"
+            )
         match self.os:
             case "Linux":
                 self.service: VidsiftService = SystemdService()
@@ -28,26 +30,31 @@ class BgRunnserService(VidsiftService):
             self.service.install_service()
         except ServiceError:
             raise
+
     def uninstall_service(self) -> None:
         try:
             self.service.uninstall_service()
         except ServiceError:
             raise
+
     def start_service(self) -> None:
         try:
             self.service.start_service()
         except ServiceError:
             raise
+
     def stop_service(self) -> None:
         try:
             self.service.stop_service()
         except ServiceError:
             raise
+
     def restart_service(self) -> None:
         try:
             self.service.restart_service()
         except ServiceError:
             raise
+
     def get_status(self) -> None:
         try:
             print(f"Status of the vidsift service: '{self.service.get_status()}'")

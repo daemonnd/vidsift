@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 
 
 class RunManager:
-    def __init__(self,  run_id: UUID,lock_file_path: Path | None = None) -> None:
+    def __init__(self, run_id: UUID, lock_file_path: Path | None = None) -> None:
         self.lock_file_path = lock_file_path
         self.run_id = run_id
 

@@ -93,7 +93,7 @@ class MetadataCollector:
                         channel_id=to_return["channel_id"],
                         published=to_return["published"],
                         video_id=to_return["video_id"],
-                        duration=to_return["duration"]
+                        duration=to_return["duration"],
                     )
                 except InvalidVideoError:
                     raise

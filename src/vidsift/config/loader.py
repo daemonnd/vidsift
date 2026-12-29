@@ -29,9 +29,7 @@ def load_config(config_path: Path = VIDSIFT_CONFIG_FILE_PATH) -> AppConfig:
     except UnicodeDecodeError as e:
         raise InvalidConfigError(f"Unable to decode TOML in {config_path}: {e!s}")
     except IsADirectoryError as e:
-        raise ConfigFileNotFoundError(
-            f"The config file is a directory: {e!s}"
-        ) from e
+        raise ConfigFileNotFoundError(f"The config file is a directory: {e!s}") from e
     except FileNotFoundError as e:
         raise ConfigFileNotFoundError(
             f"The config file has not been found at {config_path}: {e!s}. You may need to run `vidsift init` for getting the default config"

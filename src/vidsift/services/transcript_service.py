@@ -17,7 +17,10 @@ logger = logging.getLogger(__name__)
 
 class TranscriptService:
     def __init__(self, config: AppConfig) -> None:
-        self.providers: list[TranscriptProvider] = [YtDlpTranscriptProvider(config=config), YoutubeTranscriptApiProvider()]
+        self.providers: list[TranscriptProvider] = [
+            YtDlpTranscriptProvider(config=config),
+            YoutubeTranscriptApiProvider(),
+        ]
 
     def get_transcript(self, video: Video) -> str:
         for provider in self.providers:
@@ -69,7 +72,6 @@ class TranscriptService:
                 )
 
                 return transcript
-
 
         # after the for loop, if all providers failed to fetch the transcript
         logger.error(

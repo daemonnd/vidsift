@@ -20,9 +20,11 @@ def register_process(subparsers):
         usage="""The video url is required.
         Only one of --summarize and --download can be used and is required.
         --fake-download is only compatible with --download
-        """
-        )
-    exclusive_process_parser_group = process_parser.add_mutually_exclusive_group(required=True)
+        """,
+    )
+    exclusive_process_parser_group = process_parser.add_mutually_exclusive_group(
+        required=True
+    )
     process_parser.add_argument(
         "url",
         help="""Process a specific video
@@ -36,9 +38,7 @@ def register_process(subparsers):
         action="store_true",
     )
     exclusive_process_parser_group.add_argument(
-        "--summarize",
-        help="Summarize the selected video",
-        action="store_true"
+        "--summarize", help="Summarize the selected video", action="store_true"
     )
     exclusive_process_parser_group.add_argument(
         "--fetch-transcript",
@@ -49,11 +49,11 @@ def register_process(subparsers):
         Additionally, it is highly recommended to turn off yt-dlp logs in order to 
         get only the transcript to stdout.
         """,
-        action="store_true"
+        action="store_true",
     )
-    process_parser.add_argument( # to make it not exclusive with download, but exclusive with summarize and fetch-transcript
+    process_parser.add_argument(  # to make it not exclusive with download, but exclusive with summarize and fetch-transcript
         "--fake-download",
-        nargs='?',
+        nargs="?",
         const=True,  # value when flag is used WITHOUT an argument
         default=None,  # value when flag is NOT used at all
         help="""Simulate the download of videos without actually downloading them.
@@ -62,9 +62,7 @@ def register_process(subparsers):
         --fake-download-path /path/to/fake/download/file.
         The default value for that is the download targed dir / 'to_watch.md' """,
     ).completer = argcomplete.completers.FilesCompleter
-    process_parser.set_defaults(
-        func=handle_process
-    )
+    process_parser.set_defaults(func=handle_process)
     return process_parser
 
 
@@ -72,12 +70,11 @@ def handle_process(args, config: AppConfig, run_id):
     run_manager: RunManager = RunManager(run_id)
     run_manager.start_run(run_type="manual_pipeline_run")
     try:
-        orchestrator = VidsiftOrchestrator(
-            config=config
-        )
+        orchestrator = VidsiftOrchestrator(config=config)
         logger = logging.getLogger(__name__)
         if args.download:
             from vidsift.shared.video_id_extractor import VideoIDExtractor
+
             video_id = VideoIDExtractor().extract_id(args.url)
             downloader: VideoDownloader = VideoDownloader(config=config)
             if not config.downloads.fake_download:
@@ -85,12 +82,11 @@ def handle_process(args, config: AppConfig, run_id):
                     f"Starting manual download with url {args.url}",
                     extra={
                         "event": LogEvent.MANUAL_DOWNLOAD_RUN_STARTED,
-                        "video_id": video_id
-                    }
+                        "video_id": video_id,
+                    },
                 )
                 downloader.download(
-                    video_url=args.url,
-                    output_path=Path(config.downloads.output_dir)
+                    video_url=args.url, output_path=Path(config.downloads.output_dir)
                 )
                 return
             else:
@@ -99,16 +95,13 @@ def handle_process(args, config: AppConfig, run_id):
                     extra={
                         "event": LogEvent.MANUAL_FAKE_DOWNLOAD_RUN_STARTED,
                         "video_id": video_id,
-                        "output_path": config.downloads.output_path
-                    }
+                        "output_path": config.downloads.output_path,
+                    },
                 )
                 downloader.download(
-                    video_url=args.url,
-                    output_path=Path(config.downloads.output_dir)
+                    video_url=args.url, output_path=Path(config.downloads.output_dir)
                 )
                 return
-
-
 
         metadata_collector = MetadataCollector(config=config)
         try:
@@ -117,31 +110,25 @@ def handle_process(args, config: AppConfig, run_id):
             logger.exception(f"InvalidVideoError: {e!s}")
         else:
             try:
-                transcript = orchestrator.fetch_transcript(
-                    vid=vid
-                )
+                transcript = orchestrator.fetch_transcript(vid=vid)
                 if args.summarize:
                     logger.info(
                         f"Starting manual summarization with video id '{vid.video_id}'",
                         extra={
                             "event": LogEvent.MANUAL_SUMMARIZATION_RUN_STARTED,
-                            "video_id": vid.video_id
-                        }
+                            "video_id": vid.video_id,
+                        },
                     )
-                    summarizer: SummarizationService = SummarizationService(config=config)
-                    summarizer.summarize(
-                        raw_transcript=transcript,
-                        vid=vid
+                    summarizer: SummarizationService = SummarizationService(
+                        config=config
                     )
+                    summarizer.summarize(raw_transcript=transcript, vid=vid)
                 else:
                     print(transcript)
             except Exception as e:
                 logger.exception(
                     f"{type(e).__name__}: {e!s}",
-                    extra={
-                        "video_id": vid.video_id,
-                        "channel_id": vid.channel_id
-                    }
+                    extra={"video_id": vid.video_id, "channel_id": vid.channel_id},
                 )
                 raise
     finally:

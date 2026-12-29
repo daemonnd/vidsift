@@ -11,22 +11,28 @@ class TranscriptChunkGenerator:
         self.text_normalizer = TextNormalizer()
 
     def split_into_sentences(self, transcript: str) -> Generator[str]:
-        sentence_splitters = ['.', '!', '?', '\n']
+        sentence_splitters = [".", "!", "?", "\n"]
         next_sentence: list[str] = []
         for char in transcript:
             next_sentence.append(char)
             if char in sentence_splitters:
-                to_yield = ''.join(next_sentence)
-                yield self.text_normalizer.normalize(re.sub("\n", " ", to_yield))  # Replace newlines with spaces in the yielded sentence
+                to_yield = "".join(next_sentence)
+                yield self.text_normalizer.normalize(
+                    re.sub("\n", " ", to_yield)
+                )  # Replace newlines with spaces in the yielded sentence
                 next_sentence = []
             elif len(next_sentence) >= self.char_chunk_size:
                 if char.isspace():
-                    to_yield = ''.join(next_sentence)
-                    yield self.text_normalizer.normalize(re.sub("\n", " ", to_yield))  # Replace newlines with spaces in the yielded sentence
+                    to_yield = "".join(next_sentence)
+                    yield self.text_normalizer.normalize(
+                        re.sub("\n", " ", to_yield)
+                    )  # Replace newlines with spaces in the yielded sentence
                     next_sentence = []
         if next_sentence:
-            to_yield = ''.join(next_sentence)
-            yield self.text_normalizer.normalize(re.sub("\n", " ", to_yield))  # Replace newlines with spaces in the yielded sentence
+            to_yield = "".join(next_sentence)
+            yield self.text_normalizer.normalize(
+                re.sub("\n", " ", to_yield)
+            )  # Replace newlines with spaces in the yielded sentence
 
     def build_chunks(self, sentences: Generator[str]) -> Generator[tuple[str, int]]:
         """
@@ -43,21 +49,15 @@ class TranscriptChunkGenerator:
             current_chunk_sentences.append(sentence)
             char_count += len(sentence)
             if char_count >= self.char_chunk_size:
-                yield ''.join(current_chunk_sentences), chunk_count
+                yield "".join(current_chunk_sentences), chunk_count
                 current_chunk_sentences = []
                 char_count = 0
                 chunk_count += 1
         if current_chunk_sentences:
-            yield ''.join(current_chunk_sentences), chunk_count
+            yield "".join(current_chunk_sentences), chunk_count
             chunk_count += 1
         if not chunk_count:
             raise EmptyTranscriptError("The transcript is empty and cannot be chunked.")
-
-
-
-
-
-
 
 
 if __name__ == "__main__":

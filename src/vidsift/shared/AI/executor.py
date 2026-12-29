@@ -1,29 +1,31 @@
 """
 File to manage AI excecution
 """
+
 import logging
 
 from vidsift.config.models import AIConfig
 from vidsift.models.ai_models import AIRequest, AIResponse, ProviderName
 from vidsift.shared.AI.errors import AIError, EmptyAIResponseError
 
-#from vidsift.shared.AI.providers.anthropic import AnthropicProvider
+# from vidsift.shared.AI.providers.anthropic import AnthropicProvider
 from vidsift.shared.AI.providers.base import AIProvider
 
-#from vidsift.shared.AI.providers.cohere import CohereProvider
-#from vidsift.shared.AI.providers.custom import CustomProvider
-#from vidsift.shared.AI.providers.google import GoogleProvider
+# from vidsift.shared.AI.providers.cohere import CohereProvider
+# from vidsift.shared.AI.providers.custom import CustomProvider
+# from vidsift.shared.AI.providers.google import GoogleProvider
 from vidsift.shared.AI.providers.lmstudio import LMStudioProvider
 
-#from vidsift.shared.AI.providers.microsoft import MicrosoftProvider
-#from vidsift.shared.AI.providers.mistral import MistralProvider
+# from vidsift.shared.AI.providers.microsoft import MicrosoftProvider
+# from vidsift.shared.AI.providers.mistral import MistralProvider
 from vidsift.shared.AI.providers.ollama import OllamaProvider
 from vidsift.shared.logging.log_event_fields import LogEvent
 
-#from vidsift.shared.AI.providers.openai import OpenAIProvider
-#from vidsift.shared.AI.providers.xai import XAIProvider
+# from vidsift.shared.AI.providers.openai import OpenAIProvider
+# from vidsift.shared.AI.providers.xai import XAIProvider
 
 logger = logging.getLogger(__name__)
+
 
 class AIExecutor:
     def __init__(self, config: AIConfig) -> None:
@@ -35,9 +37,7 @@ class AIExecutor:
                 case "lmstudio":
                     self.ai: AIProvider = LMStudioProvider(config=config)
         except AIError as e:
-            logger.exception(
-                f"Failed to connect {self.config.provider}: {e!s}"
-            )
+            logger.exception(f"Failed to connect {self.config.provider}: {e!s}")
             raise
 
     def generate(self, request: AIRequest) -> AIResponse:
@@ -50,8 +50,8 @@ class AIExecutor:
                 "context_length": request.context_length,
                 "thinking": request.thinking,
                 "max_tokens": request.max_tokens,
-                "prompt": request.prompt
-            }
+                "prompt": request.prompt,
+            },
         )
         try:
             response: AIResponse = self.ai.generate(request=request)
@@ -65,8 +65,8 @@ class AIExecutor:
                     "context_length": request.context_length,
                     "thinking": request.thinking,
                     "max_tokens": request.max_tokens,
-                    "prompt": request.prompt
-                }
+                    "prompt": request.prompt,
+                },
             )
             raise
         except Exception as e:
@@ -79,8 +79,8 @@ class AIExecutor:
                     "context_length": request.context_length,
                     "thinking": request.thinking,
                     "max_tokens": request.max_tokens,
-                    "prompt": request.prompt
-                }
+                    "prompt": request.prompt,
+                },
             )
             raise AIError(f"{type(e).__name__}: {e!s}")
         else:
@@ -94,13 +94,13 @@ class AIExecutor:
                     "thinking": request.thinking,
                     "max_tokens": request.max_tokens,
                     "prompt": request.prompt,
-                    "response": response
-                }
+                    "response": response,
+                },
             )
             if not response.content or not response.content.replace(" ", ""):
                 raise EmptyAIResponseError("The response of the AI is empty")
             else:
-                return response # response.content has to be a str because of the previous checks
+                return response  # response.content has to be a str because of the previous checks
+
     def get_provider_name(self) -> ProviderName:
         return self.ai.get_provider_name()
-

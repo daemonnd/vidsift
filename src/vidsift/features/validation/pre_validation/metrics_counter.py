@@ -1,8 +1,8 @@
-""" 
-    File for validating the video based on rules, if they apply, no AI will be used:
-    - all caps
-    - a log of emojis
-    - known clickbait phrases
+"""
+File for validating the video based on rules, if they apply, no AI will be used:
+- all caps
+- a log of emojis
+- known clickbait phrases
 """
 
 import logging
@@ -21,8 +21,6 @@ from vidsift.shared.logging.log_event_fields import LogEvent
 logger = logging.getLogger(__name__)
 
 
-
-
 class PreValidator:
     def __init__(self) -> None:
         self.compiled_title_patterns: list[re.Pattern[str]] = []
@@ -39,7 +37,6 @@ class PreValidator:
             word_boundary_pattern = rf"\b{escaped_pattern}\b"
             self.compiled_transcript_patterns.append(re.compile(word_boundary_pattern))
 
-
     def get_title_uppercase_ratio(self, title: str) -> float:
         """
         get the title uppercase ratio (the number of uppercase chars devided by the number of letters)
@@ -55,7 +52,6 @@ class PreValidator:
                 punctuations += 1
 
         return punctuations / max(len(title), 1)
-
 
     def get_emoji_ratio(self, title: str) -> float:
         """
@@ -120,12 +116,15 @@ class PreValidator:
             extra={
                 "transcript_clickbait_count": clickbait_count,
                 "transcript_word_count": len(transcript.split()),
-                "transcript_clickbait_ratio": clickbait_count / max(len(transcript.split()), 1),
+                "transcript_clickbait_ratio": clickbait_count
+                / max(len(transcript.split()), 1),
             },
         )
         return clickbait_count / max(len(transcript.split()), 1)
 
-    def build_pre_validation_features(self, vid: Video, transcript: str) -> PreValidationResult:
+    def build_pre_validation_features(
+        self, vid: Video, transcript: str
+    ) -> PreValidationResult:
         """
         Build the pre validation features for the video
         Returns:
@@ -137,7 +136,9 @@ class PreValidator:
             title_punctuation_ratio=self.get_title_punctuation_ratio(vid.title),
             title_emoji_ratio=self.get_emoji_ratio(vid.title),
             title_clickbait_ratio=self.get_title_clickbait_phrase_ratio(vid.title),
-            transcript_clickbait_ratio=self.get_transcript_clickbait_phrase_ratio(transcript)
+            transcript_clickbait_ratio=self.get_transcript_clickbait_phrase_ratio(
+                transcript
+            ),
         )
 
         logger.debug(

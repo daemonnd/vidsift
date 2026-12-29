@@ -8,8 +8,6 @@ def setup_bootstrap_logging():
     # remove existing handlers
     if logger.hasHandlers():
         logger.handlers.clear()
- 
+
     # add handler and level to root logger
     logger.setLevel(logging.INFO)
-
-

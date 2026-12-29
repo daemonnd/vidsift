@@ -23,51 +23,73 @@ from vidsift.pipeline.vidsift_pipeline import VidsiftOrchestrator
 def video_validator():
     return FakeValidator(decision="downloaded")
 
+
 @pytest.fixture()
 def transcript_service():
     return FakeTranscriptService()
+
 
 @pytest.fixture()
 def failing_transcript_service():
     return FailingTranscriptService()
 
+
 @pytest.fixture()
 def downloader():
     return FakeDownloader()
+
 
 @pytest.fixture()
 def summarizer():
     return FakeSummarizer()
 
+
 @pytest.fixture()
 def vid():
-    return Video("sometitle", "someurl", "someauthor", "UCjjjjjjjjjjjjjjjjjjjjjj", "somepubdate", "uuuuuuuuuuu")
+    return Video(
+        "sometitle",
+        "someurl",
+        "someauthor",
+        "UCjjjjjjjjjjjjjjjjjjjjjj",
+        "somepubdate",
+        "uuuuuuuuuuu",
+    )
+
 
 @pytest.fixture()
 def fake_config():
     return load_config(Path(f"{Path(__file__).parent.parent}/fakes/fake_config.toml"))
 
+
 @pytest.fixture()
 def data_collector(fake_config: AppConfig):
     return FakeDataCollector(
-        channel_id_list=[
-            "UC9x0AN7BWHpCDHSm9NiJFJQ",
-            "UC9x0AN7BWHpCDHSm9NiJFJQ"
-        ],
+        channel_id_list=["UC9x0AN7BWHpCDHSm9NiJFJQ", "UC9x0AN7BWHpCDHSm9NiJFJQ"],
         config=fake_config,
-        videos=[]
+        videos=[],
     )
+
 
 @pytest.fixture()
 def video_db(tmp_path, fake_config):
     return VideoProcessingRepository(db_path=tmp_path / "test.db", config=fake_config)
 
+
 @pytest.fixture()
 def video_filter(fake_config):
     return FakeVideoFilter(fake_config)
 
+
 @pytest.fixture()
-def default_orchestrator(fake_config, video_validator, transcript_service, summarizer, downloader, video_filter, video_db):
+def default_orchestrator(
+    fake_config,
+    video_validator,
+    transcript_service,
+    summarizer,
+    downloader,
+    video_filter,
+    video_db,
+):
     return VidsiftOrchestrator(
         config=fake_config,
         video_validator=video_validator,
@@ -76,8 +98,9 @@ def default_orchestrator(fake_config, video_validator, transcript_service, summa
         downloader=downloader,
         video_db=video_db,
         video_filter=video_filter,
-        should_sleep=False
+        should_sleep=False,
     )
+
 
 def test_resume_validating_videos(
     vid: Video,
@@ -86,14 +109,11 @@ def test_resume_validating_videos(
     video_validator: FakeValidator,
     video_db: VideoProcessingRepository,
     summarizer: FakeSummarizer,
-    default_orchestrator: VidsiftOrchestrator
+    default_orchestrator: VidsiftOrchestrator,
 ):
     video_db.open()
     video_db.create(vid=vid)
-    video_db.set_status(
-        video_id=vid.video_id,
-        status=VideoProcessingStatus.VALIDATING
-    )
+    video_db.set_status(video_id=vid.video_id, status=VideoProcessingStatus.VALIDATING)
     assert video_db.exists(vid.video_id)
 
     default_orchestrator.video_data_collector = data_collector

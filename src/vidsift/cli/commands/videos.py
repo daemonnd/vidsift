@@ -34,7 +34,13 @@ def register_videos(subparsers):
         "-s",
         "--status",
         help="filter by processing status ('downloading', 'summarizing', 'done', 'failed', 'validating'",
-        choices=["downloading", "summarizing", "done", "failed", "validating", ],
+        choices=[
+            "downloading",
+            "summarizing",
+            "done",
+            "failed",
+            "validating",
+        ],
     )
 
     video_list.add_argument(
@@ -50,7 +56,9 @@ def register_videos(subparsers):
     video_set_status = videos_subparsers.add_parser(
         "set-status", help="Set the status of <video id> to <status>"
     )
-    video_set_status.add_argument("video_id", help="ID of the target video").completer = complete_video_ids
+    video_set_status.add_argument(
+        "video_id", help="ID of the target video"
+    ).completer = complete_video_ids
     video_set_status.add_argument(
         "--status",
         help="Target status of video (default: done)",
@@ -62,7 +70,7 @@ def register_videos(subparsers):
             "validating",
             "data_enriching",
         ],
-        default="done"
+        default="done",
     )
     video_set_status.add_argument(
         "--reset-failed-attempts",
@@ -103,7 +111,10 @@ def handle_videos_list(args, config, run_id):
         for video in videos:
             console.print(video)
     except VideoProcessingError as e:
-        logger.exception(f"Error while listing videos: {e}", extra={"event": LogEvent.VIDEO_PROCESSING_ERROR})
+        logger.exception(
+            f"Error while listing videos: {e}",
+            extra={"event": LogEvent.VIDEO_PROCESSING_ERROR},
+        )
     finally:
         repo.close()
 
@@ -132,7 +143,10 @@ def handle_videos_set_status(args, config, run_id):
             else:
                 repo.set_status(args.video_id, target_status, reset_attempts=False)
     except VideoProcessingError as e:
-        logger.exception(f"Error while trying to set the status of video id '{args.video_id}' to status '{args.status}': {e!s}", extra={"event": LogEvent.VIDEO_PROCESSING_ERROR})
+        logger.exception(
+            f"Error while trying to set the status of video id '{args.video_id}' to status '{args.status}': {e!s}",
+            extra={"event": LogEvent.VIDEO_PROCESSING_ERROR},
+        )
 
     finally:
         repo.close()
@@ -143,7 +157,10 @@ def handle_videos_delete(args, config, run_id):
     try:
         repo.del_row(video_id=args.video_id)
     except VideoProcessingError as e:
-        logger.exception(f"Error while trying to delete video with video id '{args.video_id}': {e}", extra={"event": LogEvent.VIDEO_PROCESSING_ERROR})
+        logger.exception(
+            f"Error while trying to delete video with video id '{args.video_id}': {e}",
+            extra={"event": LogEvent.VIDEO_PROCESSING_ERROR},
+        )
     finally:
         repo.close()
 

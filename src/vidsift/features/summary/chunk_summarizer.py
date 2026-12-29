@@ -17,18 +17,24 @@ logger = logging.getLogger(__name__)
 class ChunkSummaryManager:
     def __init__(self, config: AppConfig):
         self.config: AppConfig = config
-        self.prompt_manager: PromptManager = PromptManager(system_prompt_file_name="chunk_summary.md", config=self.config)
+        self.prompt_manager: PromptManager = PromptManager(
+            system_prompt_file_name="chunk_summary.md", config=self.config
+        )
         self.ai_executor: AIExecutor = AIExecutor(config=self.config.ai)
-        self.transcript_chunk_generator: TranscriptChunkGenerator = TranscriptChunkGenerator(char_chunk_size=self.config.summarization.char_chunk_size)
+        self.transcript_chunk_generator: TranscriptChunkGenerator = (
+            TranscriptChunkGenerator(
+                char_chunk_size=self.config.summarization.char_chunk_size
+            )
+        )
         self.text_normalizer: TextNormalizer = TextNormalizer()
 
     @retry_once
     def summarize_chunk(self, chunk: str) -> str:
         """
         Method to run AI against one chunk to get the short bullets summary
-        Raises: 
+        Raises:
         AIError if the AI usage fails
-        Returns: 
+        Returns:
         - str of the summary
         """
         chunk_summary_ai_config = self.config.ai.tasks.chunk_summary
@@ -43,17 +49,16 @@ class ChunkSummaryManager:
 
             ai_request: AIRequest = AIRequest(
                 prompt=self.prompt_manager.generate_prompt(
-                        append=chunk,
-                    ),
+                    append=chunk,
+                ),
                 model=chunk_summary_ai_config.reference,
                 max_tokens=chunk_summary_ai_config.max_tokens,
                 context_length=chunk_summary_ai_config.context_length,
-                thinking=chunk_summary_ai_config.thinking
+                thinking=chunk_summary_ai_config.thinking,
             )
             summary = str(self.ai_executor.generate(request=ai_request).content)
 
             normalized_summary = self.text_normalizer.normalize(summary)
-
 
         except AIError as e:
             logger.exception(
@@ -64,7 +69,9 @@ class ChunkSummaryManager:
                 },
                 exc_info=True,
             )
-            raise SummaryError(f"An error occurred during chunk summarization: {e}") from e
+            raise SummaryError(
+                f"An error occurred during chunk summarization: {e}"
+            ) from e
 
         else:
             logger.debug(
@@ -86,7 +93,8 @@ class ChunkSummaryManager:
         - EmptyTranscriptError if the transcript cannot be chunked because it is empty
         """
         transcript_chunks = self.transcript_chunk_generator.build_chunks(
-            self.transcript_chunk_generator.split_into_sentences(transcript=transcript))
+            self.transcript_chunk_generator.split_into_sentences(transcript=transcript)
+        )
 
         logger.info(
             "Transcript chunk summarization started.",
@@ -102,7 +110,7 @@ class ChunkSummaryManager:
         for chunk, chunk_index in transcript_chunks:
             total_chunks += 1
             logger.debug(
-                f"Processing  chunk {chunk_index+1}...",
+                f"Processing  chunk {chunk_index + 1}...",
                 extra={
                     "event": LogEvent.CHUNK_SUMMARIZATION_STARTED,
                     "video_id": video_id,
@@ -155,4 +163,6 @@ class ChunkSummaryManager:
         if summaries != []:
             return summaries
         else:
-            raise NoImportantInfoError(f"It seems that the video with video id '{video_id}' does not contain any important information")
+            raise NoImportantInfoError(
+                f"It seems that the video with video id '{video_id}' does not contain any important information"
+            )

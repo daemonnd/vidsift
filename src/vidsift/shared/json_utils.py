@@ -6,6 +6,8 @@ def iterate_dict(data: dict):
     for key, value in data.items():
         new_dict[key] = normalize(value)
     return new_dict
+
+
 def iterate_list(items: list):
     new_list = []
     for item in items:
@@ -19,7 +21,12 @@ def normalize(obj: Any) -> Any:
     """
 
     # check if the object is a primitive
-    if isinstance(obj, int) or isinstance(obj, str) or obj is None or isinstance(obj, float):
+    if (
+        isinstance(obj, int)
+        or isinstance(obj, str)
+        or obj is None
+        or isinstance(obj, float)
+    ):
         return obj
     elif isinstance(obj, list):
         return iterate_list(obj)

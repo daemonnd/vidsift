@@ -16,15 +16,20 @@ from vidsift.shared.run_manager import RunManager
 
 @pytest.fixture()
 def fake_config():
-    return load_config(Path(f"{Path(__file__).parent.parent.parent}/fakes/fake_config.toml"))
+    return load_config(
+        Path(f"{Path(__file__).parent.parent.parent}/fakes/fake_config.toml")
+    )
+
 
 @pytest.fixture()
 def video_db(tmp_path, fake_config):
     return VideoProcessingRepository(db_path=tmp_path / "test.db", config=fake_config)
 
+
 @pytest.fixture()
 def default_orchestrator():
     return FakeOrchestrator()
+
 
 @pytest.fixture()
 def run_manager():
@@ -67,9 +72,7 @@ def test_scheduler_runs_pipeline_repeatedly(
     run_manager,
 ):
     scheduler = BackgroundServiceManager(
-        orchestrator=default_orchestrator,
-        config=fake_config,
-        run_id=uuid7()
+        orchestrator=default_orchestrator, config=fake_config, run_id=uuid7()
     )
 
     sleep_calls = 0
@@ -98,22 +101,18 @@ def test_scheduler_runs_pipeline_repeatedly(
     assert run_manager.runs_started == 2
     assert run_manager.runs_ended == 2
 
-def test_failed_pipeline_releases_lock(
-    fake_config,
-    monkeypatch,
-    tmp_path
-):
-    lock_path = (Path(tmp_path) / "vidsift.lock")
+
+def test_failed_pipeline_releases_lock(fake_config, monkeypatch, tmp_path):
+    lock_path = Path(tmp_path) / "vidsift.lock"
     orchestrator = FakeOrchestrator(fail_after=1)
     scheduler = BackgroundServiceManager(
-        orchestrator=orchestrator,
-        config=fake_config,
-        run_id=uuid7()
+        orchestrator=orchestrator, config=fake_config, run_id=uuid7()
     )
 
     monkeypatch.setattr(
         "vidsift.runtime.scheduler.RunManager",
-        lambda run_id: RunManager(lock_file_path=tmp_path / "test.lock", run_id=run_id)    )
+        lambda run_id: RunManager(lock_file_path=tmp_path / "test.lock", run_id=run_id),
+    )
     with pytest.raises(RuntimeError):
         scheduler.run(sleep_interval=1)
     try:
@@ -122,6 +121,7 @@ def test_failed_pipeline_releases_lock(
     except LockException:
         locked = True
     assert not locked
+
 
 def test_scheduler_releases_lock_during_cooldown(
     fake_config,
@@ -132,7 +132,7 @@ def test_scheduler_releases_lock_during_cooldown(
 
     monkeypatch.setattr(
         "vidsift.runtime.scheduler.RunManager",
-        lambda run_id: RunManager(lock_file_path=lock_path, run_id=run_id)
+        lambda run_id: RunManager(lock_file_path=lock_path, run_id=run_id),
     )
 
     orchestrator = FakeOrchestrator(fail_after=2)
@@ -141,7 +141,7 @@ def test_scheduler_releases_lock_during_cooldown(
         orchestrator=orchestrator,
         config=fake_config,
         locking_interval=0,
-        run_id=uuid7()
+        run_id=uuid7(),
     )
 
     sleep_calls = 0

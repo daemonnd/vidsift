@@ -45,7 +45,7 @@ class VideoDataCollection:
         try:
             for channel in self.channel_id_list:
                 logger.info(
-                    f"Fetching RSS feed for channel: {channel} ({self.channel_id_list.index(channel)+1}/{total_channels})",
+                    f"Fetching RSS feed for channel: {channel} ({self.channel_id_list.index(channel) + 1}/{total_channels})",
                     extra={
                         "event": LogEvent.RSS_CHANNEL_FETCH_STARTED,
                         "channel_id": channel,
@@ -112,6 +112,7 @@ class VideoDataCollection:
                     "event": LogEvent.RSS_FETCH_COMPLETED,
                 },
             )
+
     def get_additional_video_data(self, vid: Video) -> dict:
         """
         Method to fetch additional video data using yt-dlp extract_flat for a given video.
@@ -122,11 +123,11 @@ class VideoDataCollection:
                 "event": LogEvent.VIDEO_METADATA_ENRICHMENT_STARTED,
                 "video_id": vid.video_id,
                 "channel_id": vid.channel_id,
-            }
+            },
         )
         try:
             ingestion_enrichment = IngestionEnrichment(config=self.config)
-            data =  ingestion_enrichment.entract_data(vid=vid)
+            data = ingestion_enrichment.entract_data(vid=vid)
         except IngestionEnrichmentError:
             raise
         else:
@@ -136,7 +137,6 @@ class VideoDataCollection:
                     "event": LogEvent.VIDEO_METADATA_ENRICHMENT_COMPLETED,
                     "video_id": vid.video_id,
                     "channel_id": vid.channel_id,
-                }
+                },
             )
-            return data 
-
+            return data

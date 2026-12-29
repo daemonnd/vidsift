@@ -12,9 +12,10 @@ from vidsift.shared.run_manager import RunManager
 
 logger = logging.getLogger(__name__)
 
+
 class BackgroundServiceManager:
     def __init__(
-            self,
+        self,
         orchestrator: VidsiftOrchestrator,
         config: AppConfig,
         run_id: UUID,
@@ -25,10 +26,7 @@ class BackgroundServiceManager:
         self.locking_interval = locking_interval
         self.run_id = run_id
 
-    def run(
-        self,
-        sleep_interval: int = 1800
-    ) -> None:
+    def run(self, sleep_interval: int = 1800) -> None:
         """
         What it does:
         1. aquire lock
@@ -41,7 +39,9 @@ class BackgroundServiceManager:
         try:
             while True:
                 run_manager = RunManager(self.run_id)
-                token = run_manager.start_run(sleep_interval=self.locking_interval, run_type="schedule_run")
+                token = run_manager.start_run(
+                    sleep_interval=self.locking_interval, run_type="schedule_run"
+                )
                 try:
                     self.orchestrator.run()
                 except SystemExit as e:
@@ -49,23 +49,23 @@ class BackgroundServiceManager:
                         f"Orchestrator terminated: {e!s}",
                         extra={
                             "event": LogEvent.ORCHESTRATOR_STOPPED,
-                        }
+                        },
                     )
                 run_manager.end_run()
                 logger.info(
                     "Scheduler cooldown started",
                     extra={
                         "event": LogEvent.SCHEDULER_COOLDOWN_STARTED,
-                        "interval": sleep_interval
-                    }
+                        "interval": sleep_interval,
+                    },
                 )
                 sleep(sleep_interval)
                 logger.info(
                     "Scheduler cooldown completed",
                     extra={
                         "event": LogEvent.SCHEDULER_COOLDOWN_COMPLETED,
-                        "interval": sleep_interval
-                    }
+                        "interval": sleep_interval,
+                    },
                 )
 
         except LockingError as e:
@@ -73,9 +73,8 @@ class BackgroundServiceManager:
                 f"LockingError: {e!s}",
                 extra={
                     "event": LogEvent.LOCK_FAILED,
-                }
+                },
             )
         finally:
             if token:
                 reset_run_context(token)
-

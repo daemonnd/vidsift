@@ -3,7 +3,9 @@ from typing import Literal
 
 class LogEvent:
     @staticmethod
-    def get_final_output_events(general_event: Literal["download", "summarize", "fake_download"]):
+    def get_final_output_events(
+        general_event: Literal["download", "summarize", "fake_download"],
+    ):
         """
         Get the events in a tuple of started, completed and failed from a general event
         """
@@ -48,9 +50,15 @@ class LogEvent:
     INTERRUPTED_PROCESSING_STARTED = "interrupted_processing_started"
     INTERRUPTED_PROCESSING_COMPLETED = "interrupted_processing_completed"
 
-    VIDEO_METADATA_ENRICHMENT_RESUME_STARTED = "video_metadata_enrichment_resume_started"
-    PROCESSING_VIDEO_METADATA_ENRICHMENT_RESUME = "processing_video_metadata_enrichment_resume"
-    VIDEO_METADATA_ENRICHMENT_RESUME_COMPLETED = "video_metadata_enrichment_resume_completed"
+    VIDEO_METADATA_ENRICHMENT_RESUME_STARTED = (
+        "video_metadata_enrichment_resume_started"
+    )
+    PROCESSING_VIDEO_METADATA_ENRICHMENT_RESUME = (
+        "processing_video_metadata_enrichment_resume"
+    )
+    VIDEO_METADATA_ENRICHMENT_RESUME_COMPLETED = (
+        "video_metadata_enrichment_resume_completed"
+    )
     VIDEO_METADATA_ENRICHMENT_RESUME_FAILED = "video_metadata_enrichment_resume_failed"
 
     VALIDATION_RESUME_STARTED = "validation_resume_started"

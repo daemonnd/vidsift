@@ -24,58 +24,96 @@ from vidsift.shared.video_discovery_source import DiscoverySource
 def video_validator():
     return FakeValidator(decision="downloaded")
 
+
 @pytest.fixture()
 def transcript_service():
     return FakeTranscriptService()
+
 
 @pytest.fixture()
 def failing_transcript_service():
     return FailingTranscriptService()
 
+
 @pytest.fixture()
 def downloader():
     return FakeDownloader()
+
 
 @pytest.fixture()
 def summarizer():
     return FakeSummarizer()
 
+
 @pytest.fixture()
 def download_vid():
-    return Video("sometitle", "someurl", "someauthor", "UC9x0AN7BWHpCDHSm9NiJFJQ", "somepubdate", "uuuuuuuuuuu")
+    return Video(
+        "sometitle",
+        "someurl",
+        "someauthor",
+        "UC9x0AN7BWHpCDHSm9NiJFJQ",
+        "somepubdate",
+        "uuuuuuuuuuu",
+    )
+
 
 @pytest.fixture()
 def summarize_vid():
-    return Video("sometitle", "someurl", "someauthor", "UC4JX40jDee_tINbkjycV4Sg", "somepubdate", "uuuuuuuuuuu")
+    return Video(
+        "sometitle",
+        "someurl",
+        "someauthor",
+        "UC4JX40jDee_tINbkjycV4Sg",
+        "somepubdate",
+        "uuuuuuuuuuu",
+    )
+
 
 @pytest.fixture()
 def validate_vid():
-    return Video("sometitle", "someurl", "someauthor", "UCo71RUe6DX4w-Vd47rFLXPg", "somepubdate", "uuuuuuuuuuu")
+    return Video(
+        "sometitle",
+        "someurl",
+        "someauthor",
+        "UCo71RUe6DX4w-Vd47rFLXPg",
+        "somepubdate",
+        "uuuuuuuuuuu",
+    )
+
 
 @pytest.fixture()
 def fake_config():
     return load_config(Path(f"{Path(__file__).parent.parent}/fakes/fake_config.toml"))
 
+
 @pytest.fixture()
 def data_collector(fake_config: AppConfig):
     return FakeDataCollector(
-        channel_id_list=[
-            "UC9x0AN7BWHpCDHSm9NiJFJQ",
-            "UC9x0AN7BWHpCDHSm9NiJFJQ"
-        ],
-        config=fake_config
+        channel_id_list=["UC9x0AN7BWHpCDHSm9NiJFJQ", "UC9x0AN7BWHpCDHSm9NiJFJQ"],
+        config=fake_config,
     )
+
 
 @pytest.fixture()
 def video_db(tmp_path, fake_config):
     return VideoProcessingRepository(db_path=tmp_path / "test.db", config=fake_config)
 
+
 @pytest.fixture()
 def video_filter(fake_config):
     return FakeVideoFilter(fake_config)
 
+
 @pytest.fixture()
-def default_orchestrator(fake_config, video_validator, transcript_service, summarizer, downloader, video_filter, video_db):
+def default_orchestrator(
+    fake_config,
+    video_validator,
+    transcript_service,
+    summarizer,
+    downloader,
+    video_filter,
+    video_db,
+):
     return VidsiftOrchestrator(
         config=fake_config,
         video_validator=video_validator,
@@ -86,6 +124,8 @@ def default_orchestrator(fake_config, video_validator, transcript_service, summa
         video_filter=video_filter,
         should_sleep=False,
     )
+
+
 def test_validation_downloads_video(
     default_orchestrator: VidsiftOrchestrator,
     fake_config,
@@ -96,14 +136,17 @@ def test_validation_downloads_video(
         channel_id_list=["UCo71RUe6DX4w-Vd47rFLXPg"],
         config=fake_config,
         videos=[
-            (Video(
-                title="",
-                author="",
-                channel_id="UCo71RUe6DX4w-Vd47rFLXPg",
-                published="",
-                video_id="12345678910",
-                url=""
-            ), DiscoverySource.RSS),
+            (
+                Video(
+                    title="",
+                    author="",
+                    channel_id="UCo71RUe6DX4w-Vd47rFLXPg",
+                    published="",
+                    video_id="12345678910",
+                    url="",
+                ),
+                DiscoverySource.RSS,
+            ),
         ],
     )
 
@@ -126,8 +169,7 @@ def test_existing_video_is_skipped(
     video_db.open()
     video_db.create(download_vid)
     video_db.set_status(
-        video_id=download_vid.video_id,
-        status=VideoProcessingStatus.DONE
+        video_id=download_vid.video_id, status=VideoProcessingStatus.DONE
     )
 
     default_orchestrator.video_data_collector = FakeDataCollector(
@@ -145,6 +187,7 @@ def test_existing_video_is_skipped(
     assert video_validator.validate_calls == 0
     assert transcript_service.transcript_calls == 0
     assert downloader.download_calls == 0
+
 
 def test_transcript_failure_stops_processing(
     fake_config: AppConfig,
@@ -164,10 +207,10 @@ def test_transcript_failure_stops_processing(
         downloader=downloader,
         video_db=video_db,
         video_filter=video_filter,
-        should_sleep=False
+        should_sleep=False,
     )
 
-    #orchestrator.transcript_service = failing_transcript_service
+    # orchestrator.transcript_service = failing_transcript_service
 
     orchestrator.video_data_collector = FakeDataCollector(
         channel_id_list=[validate_vid.channel_id],
@@ -182,6 +225,7 @@ def test_transcript_failure_stops_processing(
     assert failing_transcript_service.transcript_calls == 1
     assert video_validator.validate_calls == 0
     assert downloader.download_calls == 0
+
 
 def test_validation_summarizes_video(
     fake_config: AppConfig,
@@ -218,6 +262,7 @@ def test_validation_summarizes_video(
     assert summarizer.summarize_calls == 1
     assert downloader.download_calls == 0
 
+
 def test_validation_discards_video(
     fake_config: AppConfig,
     validate_vid: Video,
@@ -252,6 +297,7 @@ def test_validation_discards_video(
     assert transcript_service.transcript_calls == 1
     assert summarizer.summarize_calls == 0
     assert downloader.download_calls == 0
+
 
 def test_multiple_videos_take_independent_actions(
     fake_config: AppConfig,

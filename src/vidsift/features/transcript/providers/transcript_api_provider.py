@@ -22,7 +22,6 @@ from vidsift.shared.logging.log_event_fields import LogEvent
 logger = logging.getLogger(__name__)
 
 
-
 class YoutubeTranscriptApiProvider(TranscriptProvider):
     def __init__(self) -> None:
         super().__init__()
@@ -39,7 +38,9 @@ class YoutubeTranscriptApiProvider(TranscriptProvider):
         - TranscriptError
         """
         try:
-            fetched_transcript: FetchedTranscript = self.transcript_api.fetch(video_id=video_id)
+            fetched_transcript: FetchedTranscript = self.transcript_api.fetch(
+                video_id=video_id
+            )
         except CookieError as e:
             raise TranscriptFetchingError(str(e))
         except InvalidVideoId as e:
@@ -77,7 +78,9 @@ class YoutubeTranscriptApiProvider(TranscriptProvider):
         - TranscriptError
         """
         try:
-            transcript: str = self.extract_transcript_transcript_api(video_id=video.video_id)
+            transcript: str = self.extract_transcript_transcript_api(
+                video_id=video.video_id
+            )
         except TranscriptFetchingBlockedError:
             logger.warning(
                 "Transcript fetching blocked.",
@@ -86,9 +89,12 @@ class YoutubeTranscriptApiProvider(TranscriptProvider):
                     "video_id": video.video_id,
                     "channel_id": video.channel_id,
                     "provider": self.get_provider_name(),
-                }, exc_info=True
+                },
+                exc_info=True,
             )
-            raise TranscriptError(f"Failed to get the transcript of {video.video_id} with YouTube transcript API")
+            raise TranscriptError(
+                f"Failed to get the transcript of {video.video_id} with YouTube transcript API"
+            )
         except InvalidVideoId as e:
             logger.warning(
                 "Invalid video ID while fetching transcript.",
@@ -98,9 +104,12 @@ class YoutubeTranscriptApiProvider(TranscriptProvider):
                     "channel_id": video.channel_id,
                     "provider": self.get_provider_name(),
                     "error": str(e),
-                }, exc_info=True
+                },
+                exc_info=True,
             )
-            raise TranscriptError(f"Failed to get the transcript of {video.video_id} with YouTube transcript API")
+            raise TranscriptError(
+                f"Failed to get the transcript of {video.video_id} with YouTube transcript API"
+            )
         except TranscriptFetchingError as e:
             logger.warning(
                 "Transcript fetching error occurred.",
@@ -110,9 +119,12 @@ class YoutubeTranscriptApiProvider(TranscriptProvider):
                     "channel_id": video.channel_id,
                     "provider": self.get_provider_name(),
                     "error": str(e),
-                }, exc_info=True
+                },
+                exc_info=True,
             )
-            raise TranscriptError(f"Failed to get the transcript of {video.video_id} with YouTube transcript API")
+            raise TranscriptError(
+                f"Failed to get the transcript of {video.video_id} with YouTube transcript API"
+            )
         except TranscriptNotAvailibleError:
             logger.warning(
                 "Transcript not available.",
@@ -121,9 +133,12 @@ class YoutubeTranscriptApiProvider(TranscriptProvider):
                     "video_id": video.video_id,
                     "channel_id": video.channel_id,
                     "provider": self.get_provider_name(),
-                }, exc_info=True
+                },
+                exc_info=True,
             )
-            raise TranscriptError(f"Failed to get the transcript of {video.video_id} with YouTube transcript API")
+            raise TranscriptError(
+                f"Failed to get the transcript of {video.video_id} with YouTube transcript API"
+            )
         except TranscriptError as e:
             logger.warning(
                 "Failed to fetch and download transcript.",
@@ -132,9 +147,12 @@ class YoutubeTranscriptApiProvider(TranscriptProvider):
                     "video_id": video.video_id,
                     "channel_id": video.channel_id,
                     "provider": self.get_provider_name(),
-                }, exc_info=True
+                },
+                exc_info=True,
             )
-            raise TranscriptError(f"TranscriptError: Failed to download the transcript of {video.video_id}: {e!s}")
+            raise TranscriptError(
+                f"TranscriptError: Failed to download the transcript of {video.video_id}: {e!s}"
+            )
         except Exception as e:
             logger.warning(
                 "Unexpected exception while fetching and downloading transcript.",
@@ -143,9 +161,12 @@ class YoutubeTranscriptApiProvider(TranscriptProvider):
                     "video_id": video.video_id,
                     "channel_id": video.channel_id,
                     "provider": self.get_provider_name(),
-                }, exc_info=True
+                },
+                exc_info=True,
             )
-            raise TranscriptError(f"TranscriptError: Failed to download the transcript of {video.video_id}: {e!s}")
+            raise TranscriptError(
+                f"TranscriptError: Failed to download the transcript of {video.video_id}: {e!s}"
+            )
         except BaseException:
             raise
         else:

@@ -1,4 +1,3 @@
-
 from vidsift.config.models import AppConfig
 from vidsift.features.validation.pre_validation.metrics_counter import PreValidator
 from vidsift.models.validation.pre_validation_result import PreValidationResult
@@ -26,24 +25,49 @@ class PreValidationScoreCalculator:
 
         weak_signals = self.get_weak_signals(result)
         sum_weak_signals = sum(weak_signals)
-        sum_all_weights = self.weights.title_emoji_weight + self.weights.title_uppercase_weight + self.weights.title_punctuation_weight + self.weights.transcript_clickbait_weight
-        return sum_weak_signals / sum_all_weights, f"{sum_weak_signals} weak signals weight out of {sum_all_weights} total weight which is {sum_weak_signals / sum_all_weights:.2f} score"
-
+        sum_all_weights = (
+            self.weights.title_emoji_weight
+            + self.weights.title_uppercase_weight
+            + self.weights.title_punctuation_weight
+            + self.weights.transcript_clickbait_weight
+        )
+        return (
+            sum_weak_signals / sum_all_weights,
+            f"{sum_weak_signals} weak signals weight out of {sum_all_weights} total weight which is {sum_weak_signals / sum_all_weights:.2f} score",
+        )
 
     def check_suspicious_metric(self, result: PreValidationResult) -> tuple[bool, str]:
         """
         Method to check if any of the pre-validation metrics are above the threshold, if so, return True and the reason, otherwise return False and an empty string
         """
         if result.title_uppercase_ratio > self.max_allowed.title_uppercase_ratio:
-            return True, f"title_uppercase_ratio is {result.title_uppercase_ratio}, which is above the threshold of 0.4"
+            return (
+                True,
+                f"title_uppercase_ratio is {result.title_uppercase_ratio}, which is above the threshold of 0.4",
+            )
         if result.title_punctuation_ratio > self.max_allowed.title_punctuation_ratio:
-            return True, f"title_punctuation_ratio is {result.title_punctuation_ratio}, which is above the threshold of 0.1"
+            return (
+                True,
+                f"title_punctuation_ratio is {result.title_punctuation_ratio}, which is above the threshold of 0.1",
+            )
         if result.title_clickbait_ratio > self.max_allowed.title_clickbait_ratio:
-            return True, f"title_clickbait_ratio is {result.title_clickbait_ratio}, which is above the threshold of 0.15"
+            return (
+                True,
+                f"title_clickbait_ratio is {result.title_clickbait_ratio}, which is above the threshold of 0.15",
+            )
         if result.title_emoji_ratio > self.max_allowed.title_emoji_ratio:
-            return True, f"title_emoji_ratio is {result.title_emoji_ratio}, which is above the threshold of 0.2"
-        if result.transcript_clickbait_ratio > self.max_allowed.transcript_clickbait_ratio:
-            return True, f"transcript_clickbait_ratio is {result.transcript_clickbait_ratio}, which is above the threshold of 0.1"
+            return (
+                True,
+                f"title_emoji_ratio is {result.title_emoji_ratio}, which is above the threshold of 0.2",
+            )
+        if (
+            result.transcript_clickbait_ratio
+            > self.max_allowed.transcript_clickbait_ratio
+        ):
+            return (
+                True,
+                f"transcript_clickbait_ratio is {result.transcript_clickbait_ratio}, which is above the threshold of 0.1",
+            )
         return False, ""
 
     def get_weak_signals(self, result: PreValidationResult) -> list[float]:

@@ -1,4 +1,3 @@
-
 from vidsift.features.validation.decision_engine import DecisionEngine
 from vidsift.models.validation.metadata_validation_result import (
     MetadataValidationResult,
@@ -10,19 +9,11 @@ from vidsift.models.validation.transcript_validation_result import (
 # Metadata validation test cases
 
 metadata_perfect_match = MetadataValidationResult(
-    metadata_score=3,
-    topic_match_score=3,
-    confidence=3,
-    flags=set(),
-    summary_reason=""
+    metadata_score=3, topic_match_score=3, confidence=3, flags=set(), summary_reason=""
 )
 
 metadata_low_metadata_score = MetadataValidationResult(
-    metadata_score=1,
-    topic_match_score=3,
-    confidence=3,
-    flags=set(),
-    summary_reason=""
+    metadata_score=1, topic_match_score=3, confidence=3, flags=set(), summary_reason=""
 )
 
 metadata_low_topic_match = MetadataValidationResult(
@@ -30,15 +21,11 @@ metadata_low_topic_match = MetadataValidationResult(
     topic_match_score=1,
     confidence=3,
     flags={"low_topic_match"},
-    summary_reason=""
+    summary_reason="",
 )
 
 metadata_low_confidence = MetadataValidationResult(
-    metadata_score=3,
-    topic_match_score=3,
-    confidence=1,
-    flags=set(),
-    summary_reason=""
+    metadata_score=3, topic_match_score=3, confidence=1, flags=set(), summary_reason=""
 )
 
 metadata_fake_urgency = MetadataValidationResult(
@@ -46,7 +33,7 @@ metadata_fake_urgency = MetadataValidationResult(
     topic_match_score=3,
     confidence=3,
     flags={"fake_urgency"},
-    summary_reason=""
+    summary_reason="",
 )
 
 metadata_excessive_hype = MetadataValidationResult(
@@ -54,7 +41,7 @@ metadata_excessive_hype = MetadataValidationResult(
     topic_match_score=3,
     confidence=3,
     flags={"excessive_hype"},
-    summary_reason=""
+    summary_reason="",
 )
 
 metadata_sensationalism = MetadataValidationResult(
@@ -62,7 +49,7 @@ metadata_sensationalism = MetadataValidationResult(
     topic_match_score=3,
     confidence=3,
     flags={"sensationalism"},
-    summary_reason=""
+    summary_reason="",
 )
 
 metadata_spam_tone = MetadataValidationResult(
@@ -70,7 +57,7 @@ metadata_spam_tone = MetadataValidationResult(
     topic_match_score=2,
     confidence=3,
     flags={"spam_tone"},
-    summary_reason=""
+    summary_reason="",
 )
 
 metadata_suspicious_certainty = MetadataValidationResult(
@@ -78,7 +65,7 @@ metadata_suspicious_certainty = MetadataValidationResult(
     topic_match_score=3,
     confidence=2,
     flags={"suspicious_certainty"},
-    summary_reason=""
+    summary_reason="",
 )
 
 metadata_many_negative_flags = MetadataValidationResult(
@@ -93,7 +80,7 @@ metadata_many_negative_flags = MetadataValidationResult(
         "suspicious_certainty",
         "low_topic_match",
     },
-    summary_reason=""
+    summary_reason="",
 )
 
 
@@ -104,7 +91,7 @@ transcript_perfect_content = TranscriptValidationResult(
     topic_match_score=3,
     confidence=3,
     flags=set(),
-    summary_reason=""
+    summary_reason="",
 )
 
 transcript_low_content_quality = TranscriptValidationResult(
@@ -112,7 +99,7 @@ transcript_low_content_quality = TranscriptValidationResult(
     topic_match_score=3,
     confidence=3,
     flags={"low_substance"},
-    summary_reason=""
+    summary_reason="",
 )
 
 transcript_low_topic_match = TranscriptValidationResult(
@@ -120,7 +107,7 @@ transcript_low_topic_match = TranscriptValidationResult(
     topic_match_score=1,
     confidence=3,
     flags={"off_topic"},
-    summary_reason=""
+    summary_reason="",
 )
 
 transcript_low_confidence = TranscriptValidationResult(
@@ -128,7 +115,7 @@ transcript_low_confidence = TranscriptValidationResult(
     topic_match_score=3,
     confidence=1,
     flags=set(),
-    summary_reason=""
+    summary_reason="",
 )
 
 transcript_self_promotion = TranscriptValidationResult(
@@ -136,7 +123,7 @@ transcript_self_promotion = TranscriptValidationResult(
     topic_match_score=3,
     confidence=3,
     flags={"excessive_self_promotion"},
-    summary_reason=""
+    summary_reason="",
 )
 
 transcript_fear_mongering = TranscriptValidationResult(
@@ -144,7 +131,7 @@ transcript_fear_mongering = TranscriptValidationResult(
     topic_match_score=3,
     confidence=3,
     flags={"fear_mongering"},
-    summary_reason=""
+    summary_reason="",
 )
 
 transcript_manipulative = TranscriptValidationResult(
@@ -152,7 +139,7 @@ transcript_manipulative = TranscriptValidationResult(
     topic_match_score=3,
     confidence=3,
     flags={"manipulative_persuasion"},
-    summary_reason=""
+    summary_reason="",
 )
 
 transcript_repetitive = TranscriptValidationResult(
@@ -160,7 +147,7 @@ transcript_repetitive = TranscriptValidationResult(
     topic_match_score=3,
     confidence=2,
     flags={"repetitive_content"},
-    summary_reason=""
+    summary_reason="",
 )
 
 transcript_multiple_quality_issues = TranscriptValidationResult(
@@ -172,7 +159,7 @@ transcript_multiple_quality_issues = TranscriptValidationResult(
         "excessive_self_promotion",
         "repetitive_content",
     },
-    summary_reason=""
+    summary_reason="",
 )
 
 transcript_all_negative_flags = TranscriptValidationResult(
@@ -187,9 +174,8 @@ transcript_all_negative_flags = TranscriptValidationResult(
         "off_topic",
         "repetitive_content",
     },
-    summary_reason=""
+    summary_reason="",
 )
-
 
 
 def test_decision_engine_downloads_perfect_match():

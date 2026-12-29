@@ -12,10 +12,7 @@ class VideoFilter:
         pass
 
     def run_filters(
-        self, 
-        vid: Video,
-        data: dict | None = None, 
-        error_message: str | None = None
+        self, vid: Video, data: dict | None = None, error_message: str | None = None
     ) -> tuple[bool, Literal["livestream", "members-only"] | None]:
         """
         Method for running all of the filters.
@@ -27,7 +24,7 @@ class VideoFilter:
             - If one filter does not get passed, it returns `False, <filter_name>` on which it failed
             - If it passes all of the filters, it returns `True, None`
         """
-        #if the method is not called correctly
+        # if the method is not called correctly
         if data is None and error_message is None:
             raise ValueError("Either data or error_message must be provided")
         if data is not None and error_message is not None:
@@ -81,13 +78,16 @@ class VideoFilter:
                             "channel_id": vid.channel_id,
                             "passed_filters": False,
                             "livestream": True,
-                            "members_only": False
+                            "members_only": False,
                         },
                     )
                     # if it is a livestream
                     return False, "livestream"
 
-            elif "Join this channel to get access to members-only content like this video, and other exclusive perks." in str(error_message):
+            elif (
+                "Join this channel to get access to members-only content like this video, and other exclusive perks."
+                in str(error_message)
+            ):
                 logger.debug(
                     f"Finished running filters on video '{vid.video_id}'. It won't be processed because it seems to be members-only content",
                     extra={
@@ -95,7 +95,7 @@ class VideoFilter:
                         "channel_id": vid.channel_id,
                         "passed_filters": False,
                         "livestream": False,
-                        "members_only": True
+                        "members_only": True,
                     },
                 )
                 # it is members-only content
@@ -108,11 +108,10 @@ class VideoFilter:
                         "channel_id": vid.channel_id,
                         "passed_filters": True,
                         "livestream": False,
-                        "members-only": False
+                        "members-only": False,
                     },
                 )
                 return True, None
-
 
     def _check_member_only(self, vid: Video, data: dict) -> bool:
         """

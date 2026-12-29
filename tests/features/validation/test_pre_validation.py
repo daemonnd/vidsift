@@ -10,15 +10,50 @@ from vidsift.models.video import InvalidVideoError, Video
 def set_up_validator():
     return PreValidator()
 
+
 # r = real vid
-rvid1: Video = Video(channel_id="UC9x0AN7BWHpCDHSm9NiJFJQ",title='Summer of CCNA - 90 Minute - Session 2', url='https://www.youtube.com/watch?v=GVlq6lATZ2M', author='NetworkChuck', published='2026-05-21T22:48:57+00:00', video_id='GVlq6lATZ2M')
-with open(Path(Path(__file__).parent.parent.parent.parent / "test_data/test_transcript1.txt"), "r") as f:
+rvid1: Video = Video(
+    channel_id="UC9x0AN7BWHpCDHSm9NiJFJQ",
+    title="Summer of CCNA - 90 Minute - Session 2",
+    url="https://www.youtube.com/watch?v=GVlq6lATZ2M",
+    author="NetworkChuck",
+    published="2026-05-21T22:48:57+00:00",
+    video_id="GVlq6lATZ2M",
+)
+with open(
+    Path(Path(__file__).parent.parent.parent.parent / "test_data/test_transcript1.txt"),
+    "r",
+) as f:
     rtranscript1: str = f.read()
-rvid2: Video = Video(channel_id="UC9x0AN7BWHpCDHSm9NiJFJQ",title='you need to use Hermes RIGHT NOW!! (goodbye OpenClaw!!)', url='https://www.youtube.com/watch?v=QQEgIo4Juxg', author='NetworkChuck', published='2026-05-20T16:20:21+00:00', video_id='QQEgIo4Juxg')
-with open(Path(Path(__file__).parent.parent.parent.parent / "test_data/test_transcript2.txt"), "r") as f:
+rvid2: Video = Video(
+    channel_id="UC9x0AN7BWHpCDHSm9NiJFJQ",
+    title="you need to use Hermes RIGHT NOW!! (goodbye OpenClaw!!)",
+    url="https://www.youtube.com/watch?v=QQEgIo4Juxg",
+    author="NetworkChuck",
+    published="2026-05-20T16:20:21+00:00",
+    video_id="QQEgIo4Juxg",
+)
+with open(
+    Path(Path(__file__).parent.parent.parent.parent / "test_data/test_transcript2.txt"),
+    "r",
+) as f:
     rtranscript2: str = f.read()
-rvid3: Video = Video(channel_id="UC9x0AN7BWHpCDHSm9NiJFJQ",title="i didn't want to like this....", url='https://www.youtube.com/watch?v=G3jvn7n-68Y', author='NetworkChuck', published='2026-04-09T14:25:50+00:00', video_id='G3jvn7n-68Y')
-rvid4: Video = Video(channel_id="UC9x0AN7BWHpCDHSm9NiJFJQ",title='the WORST hack of 2026', url='https://www.youtube.com/watch?v=eGSsoSEppNU', author='NetworkChuck', published='2026-03-31T15:00:51+00:00', video_id='eGSsoSEppNU')
+rvid3: Video = Video(
+    channel_id="UC9x0AN7BWHpCDHSm9NiJFJQ",
+    title="i didn't want to like this....",
+    url="https://www.youtube.com/watch?v=G3jvn7n-68Y",
+    author="NetworkChuck",
+    published="2026-04-09T14:25:50+00:00",
+    video_id="G3jvn7n-68Y",
+)
+rvid4: Video = Video(
+    channel_id="UC9x0AN7BWHpCDHSm9NiJFJQ",
+    title="the WORST hack of 2026",
+    url="https://www.youtube.com/watch?v=eGSsoSEppNU",
+    author="NetworkChuck",
+    published="2026-03-31T15:00:51+00:00",
+    video_id="eGSsoSEppNU",
+)
 
 # =========================================================
 # FAKE TEST VIDEOS
@@ -39,7 +74,8 @@ fvid_clean_1 = Video(
     url=fake,
     author="TechBuilder",
     published=fake,
-    video_id=fvideo_id, channel_id=fchannel_id
+    video_id=fvideo_id,
+    channel_id=fchannel_id,
 )
 
 ftranscript_clean_1 = """
@@ -53,7 +89,8 @@ fvid_clean_2 = Video(
     url=fake,
     author="SysLab",
     published=fake,
-    video_id=fvideo_id, channel_id=fchannel_id
+    video_id=fvideo_id,
+    channel_id=fchannel_id,
 )
 
 ftranscript_clean_2 = """
@@ -70,7 +107,8 @@ fvid_clickbait_1 = Video(
     url=fake,
     author=fake,
     published=fake,
-    video_id=fvideo_id, channel_id=fchannel_id
+    video_id=fvideo_id,
+    channel_id=fchannel_id,
 )
 
 ftranscript_clickbait_1 = """
@@ -83,7 +121,8 @@ fvid_clickbait_2 = Video(
     url=fake,
     author=fake,
     published=fake,
-    video_id=fvideo_id, channel_id=fchannel_id
+    video_id=fvideo_id,
+    channel_id=fchannel_id,
 )
 
 ftranscript_clickbait_2 = """
@@ -95,7 +134,8 @@ fvid_clickbait_3 = Video(
     url=fake,
     author=fake,
     published=fake,
-    video_id=fvideo_id,channel_id=fchannel_id
+    video_id=fvideo_id,
+    channel_id=fchannel_id,
 )
 
 ftranscript_clickbait_3 = """
@@ -111,7 +151,8 @@ fvid_transcript_1 = Video(
     url=fake,
     author=fake,
     published=fake,
-    video_id=fvideo_id,channel_id=fchannel_id
+    video_id=fvideo_id,
+    channel_id=fchannel_id,
 )
 
 ftranscript_transcript_1 = """
@@ -125,7 +166,8 @@ fvid_transcript_2 = Video(
     url=fake,
     author=fake,
     published=fake,
-    video_id=fvideo_id,channel_id=fchannel_id
+    video_id=fvideo_id,
+    channel_id=fchannel_id,
 )
 
 ftranscript_transcript_2 = """
@@ -144,7 +186,8 @@ fvid_emoji_1 = Video(
     url=fake,
     author=fake,
     published=fake,
-    video_id=fvideo_id,channel_id=fchannel_id
+    video_id=fvideo_id,
+    channel_id=fchannel_id,
 )
 
 fvid_emoji_2 = Video(
@@ -152,7 +195,8 @@ fvid_emoji_2 = Video(
     url=fake,
     author=fake,
     published=fake,
-    video_id=fvideo_id,channel_id=fchannel_id
+    video_id=fvideo_id,
+    channel_id=fchannel_id,
 )
 
 fvid_emoji_3 = Video(
@@ -160,7 +204,8 @@ fvid_emoji_3 = Video(
     url=fake,
     author=fake,
     published=fake,
-    video_id=fvideo_id,channel_id=fchannel_id
+    video_id=fvideo_id,
+    channel_id=fchannel_id,
 )
 
 # -------------------------
@@ -172,7 +217,8 @@ fvid_uppercase_1 = Video(
     url=fake,
     author=fake,
     published=fake,
-    video_id=fvideo_id,channel_id=fchannel_id
+    video_id=fvideo_id,
+    channel_id=fchannel_id,
 )
 
 fvid_uppercase_2 = Video(
@@ -180,7 +226,8 @@ fvid_uppercase_2 = Video(
     url=fake,
     author=fake,
     published=fake,
-    video_id=fvideo_id,channel_id=fchannel_id
+    video_id=fvideo_id,
+    channel_id=fchannel_id,
 )
 
 fvid_uppercase_3 = Video(
@@ -188,7 +235,8 @@ fvid_uppercase_3 = Video(
     url=fake,
     author=fake,
     published=fake,
-    video_id=fvideo_id,channel_id=fchannel_id
+    video_id=fvideo_id,
+    channel_id=fchannel_id,
 )
 
 fvid_uppercase_4 = Video(
@@ -196,7 +244,8 @@ fvid_uppercase_4 = Video(
     url=fake,
     author=fake,
     published=fake,
-    video_id=fvideo_id,channel_id=fchannel_id
+    video_id=fvideo_id,
+    channel_id=fchannel_id,
 )
 
 # -------------------------
@@ -208,7 +257,8 @@ fvid_borderline_1 = Video(
     url=fake,
     author=fake,
     published=fake,
-    video_id=fvideo_id,channel_id=fchannel_id
+    video_id=fvideo_id,
+    channel_id=fchannel_id,
 )
 
 # contains "massive update" but is not really clickbait
@@ -222,7 +272,8 @@ fvid_borderline_2 = Video(
     url=fake,
     author=fake,
     published=fake,
-    video_id=fvideo_id,channel_id=fchannel_id
+    video_id=fvideo_id,
+    channel_id=fchannel_id,
 )
 
 # contains "warning"
@@ -240,7 +291,8 @@ fvid_mixed_1 = Video(
     url=fake,
     author=fake,
     published=fake,
-    video_id=fvideo_id,channel_id=fchannel_id
+    video_id=fvideo_id,
+    channel_id=fchannel_id,
 )
 
 ftranscript_mixed_1 = """
@@ -254,7 +306,8 @@ fvid_mixed_2 = Video(
     url=fake,
     author=fake,
     published=fake,
-    video_id=fvideo_id,channel_id=fchannel_id
+    video_id=fvideo_id,
+    channel_id=fchannel_id,
 )
 
 ftranscript_mixed_2 = """
@@ -266,11 +319,21 @@ No clickbait here after the intro.
 # Full of one signal but not the other
 # --------------------------
 fvid_full_signal_1 = Video(
-    title="...!!!?????", url=fake, author=fake, published=fake, video_id=fvideo_id, channel_id=fchannel_id)
+    title="...!!!?????",
+    url=fake,
+    author=fake,
+    published=fake,
+    video_id=fvideo_id,
+    channel_id=fchannel_id,
+)
 fvid_full_signal_2 = Video(
-    title="😀⌛🏘️📅🔥❗", url=fake, author=fake, published=fake, video_id=fvideo_id, channel_id=fchannel_id)
-
-
+    title="😀⌛🏘️📅🔥❗",
+    url=fake,
+    author=fake,
+    published=fake,
+    video_id=fvideo_id,
+    channel_id=fchannel_id,
+)
 
 
 def test_get_title_uppercase_ratio(set_up_validator):
@@ -280,43 +343,68 @@ def test_get_title_uppercase_ratio(set_up_validator):
     assert pre_validator.get_title_uppercase_ratio(fvid_uppercase_1.title) == 1.0
     assert pre_validator.get_title_uppercase_ratio(fvid_uppercase_2.title) == 0.5
     assert pre_validator.get_title_uppercase_ratio(fvid_uppercase_3.title) == 0.0
-    assert pre_validator.get_title_uppercase_ratio(fvid_uppercase_4.title) == 0.5128205128205128
-    assert pre_validator.get_title_uppercase_ratio(fvid_borderline_2.title) == 0.13793103448275862
+    assert (
+        pre_validator.get_title_uppercase_ratio(fvid_uppercase_4.title)
+        == 0.5128205128205128
+    )
+    assert (
+        pre_validator.get_title_uppercase_ratio(fvid_borderline_2.title)
+        == 0.13793103448275862
+    )
     assert pre_validator.get_title_uppercase_ratio(fvid_full_signal_1.title) == 0.0
+
 
 def test_get_title_punctuation_ratio(set_up_validator):
     pre_validator: PreValidator = set_up_validator
     assert pre_validator.get_title_punctuation_ratio(rvid1.title) == 0.0
     assert pre_validator.get_title_punctuation_ratio(fvid_emoji_3.title) == 0.0
     assert pre_validator.get_title_punctuation_ratio(fvid_clickbait_1.title) == 0.08
-    assert pre_validator.get_title_punctuation_ratio(fvid_clickbait_3.title) == 0.06896551724137931
+    assert (
+        pre_validator.get_title_punctuation_ratio(fvid_clickbait_3.title)
+        == 0.06896551724137931
+    )
     assert pre_validator.get_title_punctuation_ratio(fvid_borderline_1.title) == 0.0
     assert pre_validator.get_title_punctuation_ratio(fvid_full_signal_1.title) == 1.0
+
 
 def test_get_emoji_ratio(set_up_validator):
     pre_validator: PreValidator = set_up_validator
     assert pre_validator.get_emoji_ratio(rvid1.title) == 0.0
-    assert pre_validator.get_emoji_ratio(fvid_emoji_1.title) ==  0.21428571428571427
-    assert pre_validator.get_emoji_ratio(fvid_emoji_2.title) ==  0.07692307692307693
+    assert pre_validator.get_emoji_ratio(fvid_emoji_1.title) == 0.21428571428571427
+    assert pre_validator.get_emoji_ratio(fvid_emoji_2.title) == 0.07692307692307693
     assert pre_validator.get_emoji_ratio(fvid_emoji_3.title) == 0.0
     assert pre_validator.get_emoji_ratio(fvid_full_signal_2.title) == 0.8571428571428571
+
 
 def test_get_title_clickbait_phrase_ratio(set_up_validator):
     pre_validator: PreValidator = set_up_validator
     assert pre_validator.get_title_clickbait_phrase_ratio(rvid1.title) == 0
-    assert pre_validator.get_title_clickbait_phrase_ratio(fvid_clickbait_1.title) == 0.3333333333333333
+    assert (
+        pre_validator.get_title_clickbait_phrase_ratio(fvid_clickbait_1.title)
+        == 0.3333333333333333
+    )
     assert pre_validator.get_title_clickbait_phrase_ratio(fvid_clickbait_2.title) == 0
     assert pre_validator.get_title_clickbait_phrase_ratio(fvid_clickbait_3.title) == 0.5
-    assert pre_validator.get_title_clickbait_phrase_ratio(fvid_borderline_1.title) == 0.2
+    assert (
+        pre_validator.get_title_clickbait_phrase_ratio(fvid_borderline_1.title) == 0.2
+    )
     assert pre_validator.get_title_clickbait_phrase_ratio(fvid_full_signal_1.title) == 0
+
 
 def test_get_transcript_clickbait_phrase_ratio(set_up_validator):
     pre_validator: PreValidator = set_up_validator
-    assert pre_validator.get_transcript_clickbait_phrase_ratio(rtranscript1) == 0.0004369356248179435
+    assert (
+        pre_validator.get_transcript_clickbait_phrase_ratio(rtranscript1)
+        == 0.0004369356248179435
+    )
     assert pre_validator.get_transcript_clickbait_phrase_ratio(rtranscript2) == 0
     assert pre_validator.get_transcript_clickbait_phrase_ratio(ftranscript_clean_1) == 0
     assert pre_validator.get_transcript_clickbait_phrase_ratio(ftranscript_clean_2) == 0
-    assert pre_validator.get_transcript_clickbait_phrase_ratio(ftranscript_transcript_1) == 0.2777777777777778
+    assert (
+        pre_validator.get_transcript_clickbait_phrase_ratio(ftranscript_transcript_1)
+        == 0.2777777777777778
+    )
+
 
 def test_invalid_videos():
 
@@ -328,4 +416,3 @@ def test_invalid_videos():
         Video(fake, fake, fake, "JJjjjjjjjjjjjjjjjjjjjjjj", fake, fvideo_id)
     with pytest.raises(InvalidVideoError):
         Video(fake, fake, fake, fake, fake, fake)
-

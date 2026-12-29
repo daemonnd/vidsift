@@ -15,7 +15,12 @@ from vidsift.shared.video_discovery_source import DiscoverySource
 
 
 class FakeDataCollector:
-    def __init__(self, channel_id_list: list[str], config: AppConfig, videos: list[tuple[Video, DiscoverySource]]) -> None:
+    def __init__(
+        self,
+        channel_id_list: list[str],
+        config: AppConfig,
+        videos: list[tuple[Video, DiscoverySource]],
+    ) -> None:
         self.config = config
         self.channel_id_list = channel_id_list
         self.fetched_videos: int = 0
@@ -24,25 +29,30 @@ class FakeDataCollector:
             raise VideoDataCollectionError(
                 "The given channel id list is empty, no data can be collected"
             )
+
     def get_videos_to_process(self) -> Generator[tuple[Video, DiscoverySource]]:
         for vid in self.videos:
             self.fetched_videos += 1
             yield vid
+
     def get_additional_video_data(self, vid: Video) -> dict:
         return {"additional": "data"}
+
 
 class FakeVideoFilter:
     def __init__(self, config) -> None:
         pass
+
     def check_is_livestream(self, vid: Video, is_livestream: bool = False) -> bool:
         return is_livestream
+
     def run_filters(
         self,
         vid: Video,
-        data: dict | None = None, 
+        data: dict | None = None,
         error_message: str | None = None,
         reason: Literal["livestream", "members-only"] | None = None,
-        passes: bool = True
+        passes: bool = True,
     ) -> tuple[bool, Literal["livestream", "members-only"] | None]:
         return passes, reason
 
@@ -59,13 +69,15 @@ class FailingSummarizer:
 class FakeChunkSummarizer:
     def summarize_all_chunks(self, transcript: str, video_id: str):
         return []
+
+
 class FakeFinalSummarizer:
     def __init__(self) -> None:
         self.summarize_calls = 0
+
     def summarize(self, summaries: list[str]):
         self.summarize_calls += 1
         return "summary"
-
 
 
 class FakeValidator:
@@ -98,19 +110,24 @@ class FakeValidator:
             summary_reason={"test": "test"},
         )
 
+
 class FakeTranscriptService:
     def __init__(self) -> None:
         self.transcript_calls = 0
+
     def get_transcript(self, vid):
         self.transcript_calls += 1
         return "hello world"
 
+
 class FailingTranscriptService:
     def __init__(self) -> None:
         self.transcript_calls = 0
+
     def get_transcript(self, vid):
         self.transcript_calls += 1
         raise TranscriptError("Failed to fetch the transcript with all providers")
+
 
 class FakeDownloader:
     def __init__(self):
@@ -121,6 +138,7 @@ class FakeDownloader:
         self.was_called = True
         self.download_calls += 1
 
+
 class FakeSummarizer:
     def __init__(self) -> None:
         self.was_called = False
@@ -130,10 +148,12 @@ class FakeSummarizer:
         self.summarize_calls += 1
         self.was_called = True
 
+
 class FakeInstructionProvider:
     def __init__(self):
         self.was_called = False
         self.instruction_provider_called = 0
+
     def get(self, intructions_filename: str, fail: bool = False):
         self.was_called = True
         self.instruction_provider_called += 1
@@ -141,25 +161,30 @@ class FakeInstructionProvider:
             raise CustomInstructionsReadingError("could not read custom instructions")
         return "awesome custom instructions"
 
+
 class FakeOrchestrator:
     def __init__(self, fail_after: int | None = None) -> None:
         self.fail_after = fail_after
         self.calls = 0
+
     def run(self):
         self.calls += 1
         if self.fail_after:
             if self.calls == self.fail_after:
                 raise RuntimeError("failed")
 
+
 class FakeRunManager:
     def __init__(self) -> None:
         self.runs_started = 0
         self.runs_ended = 0
+
     def start_run(
         self,
         run_type: Literal["manual_pipeline_run", "manual_video_run", "schedule_run"],
         sleep_interval: float = 5,
     ):
         self.runs_started += 1
+
     def end_run(self):
         self.runs_ended += 1

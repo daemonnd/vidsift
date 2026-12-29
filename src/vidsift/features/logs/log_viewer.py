@@ -110,7 +110,11 @@ class LogViewer:
                     return True
             except KeyError as e:
                 if "event" in str(e):
-                    return True if self.log_opts.contains in line_data["message"] else False
+                    return (
+                        True
+                        if self.log_opts.contains in line_data["message"]
+                        else False
+                    )
         return False
 
     def _format(self, line_data: dict) -> str:

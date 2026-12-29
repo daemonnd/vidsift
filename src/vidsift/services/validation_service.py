@@ -1,6 +1,7 @@
 """
 File for managing the validation process and returning the score of the video
 """
+
 import logging
 from dataclasses import asdict
 
@@ -43,17 +44,21 @@ logger = logging.getLogger(__name__)
 
 class VideoValidator:
     def __init__(
-        self,
-        config: AppConfig,
-        instruction_provider: InstructionProvider | None = None
+        self, config: AppConfig, instruction_provider: InstructionProvider | None = None
     ) -> None:
         self.config: AppConfig = config
         self.pre_validator: PreValidator = PreValidator()
         self.text_normalizer: TextNormalizer = TextNormalizer()
-        self.pre_validation_score_calculator: PreValidationScoreCalculator = PreValidationScoreCalculator(config=self.config)
-        self.transcript_chunk_provider: TranscriptChunkProvider = TranscriptChunkProvider(config=self.config)
-        self.channel_lookup: dict[str, ChannelConfig] = get_channel_lookup(self.config.channels)
-        self.instruction_provider = (instruction_provider or InstructionProvider())
+        self.pre_validation_score_calculator: PreValidationScoreCalculator = (
+            PreValidationScoreCalculator(config=self.config)
+        )
+        self.transcript_chunk_provider: TranscriptChunkProvider = (
+            TranscriptChunkProvider(config=self.config)
+        )
+        self.channel_lookup: dict[str, ChannelConfig] = get_channel_lookup(
+            self.config.channels
+        )
+        self.instruction_provider = instruction_provider or InstructionProvider()
 
     def pre_validate(self, vid: Video, transcript: str) -> bool:
         """
@@ -69,13 +74,15 @@ class VideoValidator:
                 published=vid.published,
                 video_id=vid.video_id,
                 channel_id=vid.channel_id,
-                duration=vid.duration
+                duration=vid.duration,
             )
         except InvalidVideoError:
             raise
 
-        pre_vali_result: PreValidationResult = self.pre_validator.build_pre_validation_features(
-            vid=new_vid, transcript=transcript
+        pre_vali_result: PreValidationResult = (
+            self.pre_validator.build_pre_validation_features(
+                vid=new_vid, transcript=transcript
+            )
         )
 
         logger.debug(
@@ -87,7 +94,9 @@ class VideoValidator:
             },
         )
 
-        pre_vali_calc_result, reason = self.pre_validation_score_calculator.calculate_score(result=pre_vali_result)
+        pre_vali_calc_result, reason = (
+            self.pre_validation_score_calculator.calculate_score(result=pre_vali_result)
+        )
         if pre_vali_calc_result > 0.5:
             logger.info(
                 f"Video '{vid.video_id}' classified as likely clickbait.",
@@ -116,22 +125,24 @@ class VideoValidator:
                 system_prompt_filename="metadata_validation.md",
                 retry_system_filename="metadata_retry.md",
                 output_format_instance=MetadataValidationResult,
-            )
+            ),
         )
         metadata_ai_config = self.config.ai.tasks.metadata_validation
         try:
             return ai_manager.run_ai_pipeline(
                 AIJSONRuntimeRequirements(
                     ai_request=AIRequest(
-                        prompt="", 
+                        prompt="",
                         model=metadata_ai_config.reference,
                         max_tokens=metadata_ai_config.max_tokens,
                         context_length=metadata_ai_config.context_length,
                         thinking=metadata_ai_config.thinking,
                     ),
                     first_attempt_pattern="$CUSTOM_CHANNEL_INSTRUCTIONS",
-                    first_attempt_replacement=self.instruction_provider.get(str(self.channel_lookup[vid.channel_id].instruction)),
-                    first_attempt_append=f"title: {vid.title or "null"}\nauthor: {vid.author or "null"}\nduration (seconds): {vid.duration or "null"}\nurl: {vid.url or "null"}\nvideo ID: '{vid.video_id}'",
+                    first_attempt_replacement=self.instruction_provider.get(
+                        str(self.channel_lookup[vid.channel_id].instruction)
+                    ),
+                    first_attempt_append=f"title: {vid.title or 'null'}\nauthor: {vid.author or 'null'}\nduration (seconds): {vid.duration or 'null'}\nurl: {vid.url or 'null'}\nvideo ID: '{vid.video_id}'",
                 )
             )
         except AIError as e:
@@ -144,7 +155,9 @@ class VideoValidator:
                     "validation_stage": "metadata",
                 },
             )
-            raise VideoValidationError(f"Metadata validation failed for video '{vid.video_id}' due to AI error: {e!s}")
+            raise VideoValidationError(
+                f"Metadata validation failed for video '{vid.video_id}' due to AI error: {e!s}"
+            )
         except CustomInstructionsReadingError as e:
             logger.exception(
                 f"Could not read custom instructions for video '{vid.video_id}': {e!s}",
@@ -152,18 +165,24 @@ class VideoValidator:
                     "event": LogEvent.VIDEO_VALIDATION_FAILED,
                     "video_id": vid.video_id,
                     "channel_id": vid.channel_id,
-                    "validation_stage": "metadata"
-                }
+                    "validation_stage": "metadata",
+                },
             )
-            raise VideoValidationError(f"Metadata validation failed for video '{vid.video_id}' due to Custom instructions reading error: {e!s}")
+            raise VideoValidationError(
+                f"Metadata validation failed for video '{vid.video_id}' due to Custom instructions reading error: {e!s}"
+            )
 
-    def validate_transcript(self, vid: Video, transcript: str) -> TranscriptValidationResult:
+    def validate_transcript(
+        self, vid: Video, transcript: str
+    ) -> TranscriptValidationResult:
         """
         Method to run the transcript validation that should output raw json, manages the execution of that with retries
         Raises:
         VideoValidationError: If the AI fails to validate the transcript after the maximum number of retries, or if any unexpected error occurs during the validation process.
         """
-        chunks: str = self.transcript_chunk_provider.get_necessary_chunks(transcript=transcript)
+        chunks: str = self.transcript_chunk_provider.get_necessary_chunks(
+            transcript=transcript
+        )
 
         ai_manager: AIJsonOutputManager = AIJsonOutputManager(
             config=self.config,
@@ -171,7 +190,7 @@ class VideoValidator:
                 system_prompt_filename="transcript_validation.md",
                 retry_system_filename="transcript_retry.md",
                 output_format_instance=TranscriptValidationResult,
-            )
+            ),
         )
         transcript_ai_config = self.config.ai.tasks.transcript_validation
         try:
@@ -185,7 +204,9 @@ class VideoValidator:
                         thinking=transcript_ai_config.thinking,
                     ),
                     first_attempt_pattern="$CUSTOM_CHANNEL_INSTRUCTIONS",
-                    first_attempt_replacement=self.instruction_provider.get(self.channel_lookup[vid.channel_id].instruction),
+                    first_attempt_replacement=self.instruction_provider.get(
+                        self.channel_lookup[vid.channel_id].instruction
+                    ),
                     first_attempt_append=f"\n{chunks}",
                 )
             )
@@ -199,7 +220,9 @@ class VideoValidator:
                     "validation_stage": "transcript",
                 },
             )
-            raise VideoValidationError(f"Transcript validation failed for video '{vid.video_id}' due to AI error: {e!s}")
+            raise VideoValidationError(
+                f"Transcript validation failed for video '{vid.video_id}' due to AI error: {e!s}"
+            )
         except CustomInstructionsReadingError as e:
             logger.exception(
                 f"Could not read custom instructions for video '{vid.video_id}': {e!s}",
@@ -207,10 +230,12 @@ class VideoValidator:
                     "event": LogEvent.VIDEO_VALIDATION_FAILED,
                     "video_id": vid.video_id,
                     "channel_id": vid.channel_id,
-                    "validation_stage": "metadata"
-                }
+                    "validation_stage": "metadata",
+                },
             )
-            raise VideoValidationError(f"Metadata validation failed for video '{vid.video_id}' due to Custom instructions reading error: {e!s}")
+            raise VideoValidationError(
+                f"Metadata validation failed for video '{vid.video_id}' due to Custom instructions reading error: {e!s}"
+            )
 
     def validate_video(self, vid: Video, raw_transcript: str) -> ValidationResult:
 
@@ -220,7 +245,6 @@ class VideoValidator:
             pre_validation_res = self.pre_validate(vid=vid, transcript=transcript)
         except InvalidVideoError:
             raise
-
 
         if not pre_validation_res:
             logger.info(
@@ -257,7 +281,9 @@ class VideoValidator:
                     "validation_stage": "metadata",
                 },
             )
-            metadata_validation_result: MetadataValidationResult = self.validate_metadata(vid=vid)
+            metadata_validation_result: MetadataValidationResult = (
+                self.validate_metadata(vid=vid)
+            )
             if metadata_validation_result.flags:
                 logger.info(
                     f"Metadata validation detected flags for video '{vid.video_id}'.",
@@ -269,7 +295,7 @@ class VideoValidator:
                         "topic_match_score": metadata_validation_result.topic_match_score,
                         "confidence": metadata_validation_result.confidence,
                         "flags": sorted(metadata_validation_result.flags),
-                        "reason": metadata_validation_result.summary_reason
+                        "reason": metadata_validation_result.summary_reason,
                     },
                 )
             logger.debug(
@@ -293,8 +319,8 @@ class VideoValidator:
                     "channel_id": vid.channel_id,
                     "title": vid.title,
                     "duration": vid.duration,
-                    "author": vid.author
-                }
+                    "author": vid.author,
+                },
             )
             metadata_validation_result = None
 
@@ -307,7 +333,9 @@ class VideoValidator:
                 "validation_stage": "transcript",
             },
         )
-        transcript_validation_result: TranscriptValidationResult = self.validate_transcript(vid=vid, transcript=transcript)
+        transcript_validation_result: TranscriptValidationResult = (
+            self.validate_transcript(vid=vid, transcript=transcript)
+        )
         if transcript_validation_result.flags:
             logger.info(
                 f"Transcript validation detected flags for video '{vid.video_id}'.",
@@ -319,7 +347,7 @@ class VideoValidator:
                     "topic_match_score": transcript_validation_result.topic_match_score,
                     "confidence": transcript_validation_result.confidence,
                     "flags": sorted(transcript_validation_result.flags),
-                    "reason": transcript_validation_result.summary_reason
+                    "reason": transcript_validation_result.summary_reason,
                 },
             )
         logger.debug(
@@ -336,10 +364,12 @@ class VideoValidator:
         )
 
         decision_engine: DecisionEngine = DecisionEngine(
-            metadata_result=metadata_validation_result, transcript_result=transcript_validation_result
+            metadata_result=metadata_validation_result,
+            transcript_result=transcript_validation_result,
         )
-        validation_result = decision_engine.make_decision(decision_engine.calculate_decision_scores())
-
+        validation_result = decision_engine.make_decision(
+            decision_engine.calculate_decision_scores()
+        )
 
         return validation_result
 
@@ -356,7 +386,9 @@ if __name__ == "__main__":
     )
     with open("/home/user/projects/python/vidsift/fake-transcript.txt", "r") as f:
         transcript = f.read()
-    with open("/home/user/projects/python/vidsift/test_data/test_transcript2.txt", "r") as f:
+    with open(
+        "/home/user/projects/python/vidsift/test_data/test_transcript2.txt", "r"
+    ) as f:
         transcript2 = f.read()
     result = vv.validate_video(vid=vid, raw_transcript=transcript)
     print("RESULT:")

@@ -116,7 +116,7 @@ class DownloadsConfig(BaseModel):
     model_config = ConfigDict(frozen=True)
     output_dir: str
     fake_download: bool = False
-    output_path: str | Path | None = None 
+    output_path: str | Path | None = None
 
 
 class ChannelConfig(BaseModel):
@@ -155,9 +155,7 @@ class ChannelConfig(BaseModel):
         candidate = (base / v).resolve()
 
         if not candidate.is_relative_to(base):
-            raise ValueError(
-                f"instruction path must stay inside {base}: {v!r}"
-            )
+            raise ValueError(f"instruction path must stay inside {base}: {v!r}")
         return v
 
 

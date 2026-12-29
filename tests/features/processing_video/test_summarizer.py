@@ -26,50 +26,74 @@ from vidsift.services.summarization_service import SummarizationService
 def video_validator():
     return FakeValidator(decision="downloaded")
 
+
 @pytest.fixture()
 def transcript_service():
     return FakeTranscriptService()
+
 
 @pytest.fixture()
 def failing_transcript_service():
     return FailingTranscriptService()
 
+
 @pytest.fixture()
 def downloader():
     return FakeDownloader()
+
 
 @pytest.fixture()
 def summarizer():
     return FakeSummarizer()
 
+
 @pytest.fixture()
 def vid():
-    return Video("sometitle", "someurl", "someauthor", "UCjjjjjjjjjjjjjjjjjjjjjj", "somepubdate", "uuuuuuuuuuu")
+    return Video(
+        "sometitle",
+        "someurl",
+        "someauthor",
+        "UCjjjjjjjjjjjjjjjjjjjjjj",
+        "somepubdate",
+        "uuuuuuuuuuu",
+    )
+
 
 @pytest.fixture()
 def fake_config():
-    return load_config(Path(f"{Path(__file__).parent.parent.parent}/fakes/fake_config.toml"))
+    return load_config(
+        Path(f"{Path(__file__).parent.parent.parent}/fakes/fake_config.toml")
+    )
+
 
 @pytest.fixture()
 def data_collector(fake_config: AppConfig):
     return FakeDataCollector(
-        channel_id_list=[
-            "UC9x0AN7BWHpCDHSm9NiJFJQ",
-            "UC9x0AN7BWHpCDHSm9NiJFJQ"
-        ],
-        config=fake_config
+        channel_id_list=["UC9x0AN7BWHpCDHSm9NiJFJQ", "UC9x0AN7BWHpCDHSm9NiJFJQ"],
+        config=fake_config,
     )
+
 
 @pytest.fixture()
 def video_db(tmp_path, fake_config):
     return VideoProcessingRepository(db_path=tmp_path / "test.db", config=fake_config)
 
+
 @pytest.fixture()
 def video_filter(fake_config):
     return FakeVideoFilter(fake_config)
 
+
 @pytest.fixture()
-def default_orchestrator(fake_config, video_validator, transcript_service, summarizer, downloader, video_filter, video_db):
+def default_orchestrator(
+    fake_config,
+    video_validator,
+    transcript_service,
+    summarizer,
+    downloader,
+    video_filter,
+    video_db,
+):
     return VidsiftOrchestrator(
         config=fake_config,
         video_validator=video_validator,
@@ -78,7 +102,7 @@ def default_orchestrator(fake_config, video_validator, transcript_service, summa
         downloader=downloader,
         video_db=video_db,
         video_filter=video_filter,
-        should_sleep=False
+        should_sleep=False,
     )
 
 
@@ -96,18 +120,17 @@ def test_no_important_info_summary(
     Tests if each chunk does not contain important information,
     if then the final summarizer does not run cause there is no important information
     """
+
     def fake_store_summary(summary: str, vid: Video) -> Path:
         return Path.home()
+
     summarizer = SummarizationService(config=fake_config)
     fake_store_summary_func = lambda summary, vid: fake_store_summary
     summarizer.chunk_summarizer = FakeChunkSummarizer()
     # if it fails, it does not use real ai
     summarizer.final_summarizer = FakeFinalSummarizer()
     monkeypatch.setattr(summarizer, "store_summary", fake_store_summary_func)
-    summarizer.summarize(
-        raw_transcript="raw_transcript",
-        vid=vid
-    )
+    summarizer.summarize(raw_transcript="raw_transcript", vid=vid)
     summarizer.final_summarizer.summarize_calls == 0
 
 
@@ -133,4 +156,3 @@ def test_store_summary_does_not_overwrite_existing_file(
     assert summary_path.read_text() == (
         f"{summarizer._get_video_metadata_sting(vid)}\n\n---\noriginal summary"
     )
-
