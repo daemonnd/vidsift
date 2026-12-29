@@ -44,7 +44,7 @@ class SummarizationService:
             dest_file_name = f"{vid.title}_{vid.video_id}.md"
             dest_file = Path(f"{self.config.summarization.output_dir}/{sanitize_filename(dest_file_name)}")
             try:
-                dest_file.touch()
+                dest_file.touch(exist_ok=False)
             except FileExistsError as e:
                 raise SummaryError(f"FileExistsError: Failed to store the summary at {dest_file}: {str(e)}")
             else:

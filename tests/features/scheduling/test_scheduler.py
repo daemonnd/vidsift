@@ -2,10 +2,12 @@ from pathlib import Path
 from uuid import uuid7
 
 import pytest
+from argparse import ArgumentTypeError
 from portalocker import LOCK_EX, LOCK_NB, Lock, LockException
 
 from tests.fakes.fake_pipeline import FakeOrchestrator, FakeRunManager
 from vidsift.config.loader import load_config
+from vidsift.cli.commands.schedule import _positive_int
 from vidsift.features.video_processing.repository import \
     VideoProcessingRepository
 from vidsift.runtime.lock_manager import LockManager
@@ -32,6 +34,31 @@ def run_manager():
 
 class StopScheduler(Exception):
     pass
+
+
+@pytest.mark.parametrize("value", ["0", "-1"])
+def test_sleep_interval_must_be_positive(value):
+    with pytest.raises(ArgumentTypeError):
+        _positive_int(value)
+
+
+def test_sleep_interval_accepts_positive_seconds():
+    assert _positive_int("15") == 15
+
+
+def test_run_manager_acquires_custom_lock_path(tmp_path):
+    lock_path = tmp_path / "custom.lock"
+    run_manager = RunManager(run_id=uuid7(), lock_file_path=lock_path)
+
+    run_manager.start_run(run_type="manual_pipeline_run")
+
+    contender = Lock(lock_path, flags=LOCK_EX | LOCK_NB)
+    with pytest.raises(LockException):
+        contender.acquire()
+
+    run_manager.end_run()
+    with contender:
+        pass
 
 
 def test_scheduler_runs_pipeline_repeatedly(

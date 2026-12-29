@@ -24,13 +24,14 @@ class RunManager:
         run_type: Literal["manual_pipeline_run", "manual_video_run", "schedule_run"],
         sleep_interval: float = 5,
     ):
-        if self.lock_file_path:
-            self.lock_manager: LockManager = LockManager(
-                sleep_interval=sleep_interval, lock_file_path=self.lock_file_path
-            )
+        if self.lock_file_path is None:
+            self.lock_manager = LockManager(sleep_interval=sleep_interval)
         else:
-            self.lock_manager: LockManager = LockManager(sleep_interval=sleep_interval)
-            self.lock_manager.acquire(self.run_id)
+            self.lock_manager = LockManager(
+                sleep_interval=sleep_interval,
+                lock_file_path=self.lock_file_path,
+            )
+        self.lock_manager.acquire(self.run_id)
 
         logger.info(
             "Acquired lock",

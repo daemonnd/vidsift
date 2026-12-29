@@ -1,5 +1,6 @@
 import logging
 import re
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -23,12 +24,11 @@ class YtDlpTranscriptProvider(TranscriptProvider):
     def __init__(self, config: AppConfig) -> None:
         super().__init__()
         self.config = config
-        Path("/tmp/vidsift/").mkdir(exist_ok=True, parents=True)
 
-    def fetch_transcript(self, video_url: str, video_id: str) -> None:
+    def fetch_transcript(self, video_url: str, video_id: str, output_dir: Path) -> None:
         yt_dlp_config = self.config.video_processing.yt_dlp
         """
-        Writes transcript vtt to a file under /tmp/
+        Writes the transcript VTT into the per-fetch temporary directory.
         Raises:
             - TranscriptDownloadError
             - TranscriptError
@@ -42,7 +42,7 @@ class YtDlpTranscriptProvider(TranscriptProvider):
             "noplaylist": True,
             "sleep_interval_subtitles": yt_dlp_config.base.sleep_requests,
             "sleep_interval_requests": yt_dlp_config.base.sleep_requests,
-            "outtmpl": "/tmp/vidsift/%(id)s.%(lang)s.%(ext)s",
+            "outtmpl": str(output_dir / "%(id)s.%(lang)s.%(ext)s"),
             "remote-components": "ejs/github",
             "quiet": yt_dlp_config.base.quiet,
             "js_runtimes": get_js_runtimes_config(yt_dlp_config.base.js_runtimes),
@@ -103,20 +103,20 @@ class YtDlpTranscriptProvider(TranscriptProvider):
                     },
                 )
 
-    def find_vtt_file(self, video_id: str) -> Path:
+    def find_vtt_file(self, video_id: str, output_dir: Path) -> Path:
         """
         Method to get the path of the vtt transcript file
         Returns the Path
         If it is nonexistent, it raises a TranscriptNotFoundError.
         """
-        for tmp_file in Path("/tmp/vidsift/").iterdir():
+        for tmp_file in output_dir.iterdir():
             if Path(tmp_file).is_file():
                 if str(Path(tmp_file)).endswith(".vtt") and str(
                     Path(tmp_file).name
                 ).startswith(video_id):
                     return tmp_file
         raise TranscriptNotFoundError(
-            f"No .vtt transcript file got found under /tmp/vidsift/ with the video id {video_id}"
+            f"No .vtt transcript file got found under {output_dir} with the video id {video_id}"
         )
 
     def convert_vtt_to_str(self, vtt_file: Path):
@@ -175,10 +175,14 @@ class YtDlpTranscriptProvider(TranscriptProvider):
         """
 
         try:
-            self.fetch_transcript(video.url, video.video_id)
-            transcript_str = self.convert_vtt_to_str(
-                vtt_file=self.find_vtt_file(video_id=video.video_id)
-            )
+            with tempfile.TemporaryDirectory(prefix="vidsift-") as tmp_dir:
+                output_dir = Path(tmp_dir)
+                self.fetch_transcript(video.url, video.video_id, output_dir)
+                transcript_str = self.convert_vtt_to_str(
+                    vtt_file=self.find_vtt_file(
+                        video_id=video.video_id, output_dir=output_dir
+                    )
+                )
         except InvalidVideoError:
             raise
         except TranscriptNotFoundError as e:
